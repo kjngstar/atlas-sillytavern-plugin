@@ -10,6 +10,8 @@
     const interaction=initial.preferences??{version:1,singleClickEnter:false,legendCollapsed:false};
     host.preferenceStorage={getItem:()=>JSON.stringify(interaction),setItem:(_,value)=>{Object.assign(interaction,JSON.parse(value));return host.savePreferences({...interaction});}};
     window.AtlasAppearance=await import('../../atlas-appearance-controller.mjs');
+    const city=await import('../../atlas-urban/panel.mjs');
+    window.AtlasStoryPanel=city.mount(document.getElementById('storyCityButton'));
     const scripts=JSON.parse(document.getElementById('atlas-boot-scripts').textContent);
     for(const src of scripts){
       await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error(`UI_ASSET_LOAD_FAILED:${src}`));document.body.append(script);});

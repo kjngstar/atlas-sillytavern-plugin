@@ -474,7 +474,7 @@ test('T10-15 prompt 不夹 SQL；只给该阶段允许的操作', async () => {
     assert.equal(/PRAGMA/i.test(text), false);
     assert.deepEqual([...model.calls[0].allowedOps].sort(), [
       'character.upsert', 'event.propose', 'faction.upsert', 'information.propose',
-      'item.transfer', 'item.upsert', 'location.upsert', 'relation.upsert',
+      'item.transfer', 'item.upsert', 'location.upsert', 'map.cue', 'relation.upsert',
       // §5.7/§18.4：正文里真的开关门/上锁时只改状态，不重发整份 scene。
       'space.state.patch',
     ].sort());
@@ -763,4 +763,68 @@ test('T10-27 回执里每个失败组都能定位 group/op，且不伪装成全�
   } finally {
     await repo.close();
   }
+});
+
+test('story cue uses the observation batch and is journalled with its map, including rollback',async()=>{
+  const body='圣罗兰城四周有城墙，校门北面是咖啡馆。';
+  const source='story:1';
+  const ops=[
+    {op:'location.upsert',ref:'new:cafe',data:{name:'咖啡馆',kind:'building',parent_ref:'L1'},source},
+    {op:'map.cue',data:{kind:'setting',scope_ref:'L1',value:'enclosed'},source},
+    {op:'map.cue',data:{kind:'relative',scope_ref:'L1',place_ref:'new:cafe',other_ref:'L2',value:'north'},source},
+    {op:'map.cue',data:{kind:'role',scope_ref:'L1',place_ref:'L2',value:'gate'},source:'recent:9'},
+  ];
+  const {repo,model}=await makeRepo({responses:[ops.map(o=>JSON.stringify(o)).join('\n')]});
+  const view=async()=> (await repo.queryView({kind:'map',branchId:IDS.branchMain,viewMode:'author'})).items.find(m=>m.mapId==='M2');
+  try{
+    repo.db.run("UPDATE maps SET container_location_id='L1',kind='site' WHERE id='M2' AND branch_id='main-A'");
+    const draft=await repo.prepareTurn({anchor:anchorFor(IDS.chatA,0),userText:'',assistantText:body,
+      sourceSnapshot:[{key:source,kind:'story',hash:'story-body',text:body}],phaseBatches:['observe'],manual:false});
+    assert.equal(model.calls.length,1);
+    assert.match(model.calls[0].messages.map(m=>m.content).join(' '),/map\.cue/);
+    assert.equal((await view()).storyCues,undefined);
+    await repo.confirmSaved({token:draft.token,snapshotSha256:draft.snapshotSha256,result:'saved'});
+    const data=await view();
+    assert.equal(data.storyCues?.length,2,JSON.stringify(draft.receipt.issues));
+    assert.equal(data.storyCues[1].other_ref,'L2');
+    assert.ok(data.storyCues[1].place_ref.startsWith('loc_'));
+    assert.equal(data.frames.frame.atlasStoryCuesV1,undefined);
+    const rollback=await repo.prepareRollback({chatUid:IDS.chatA,branchId:IDS.branchMain,targetParentTurnId:IDS.seedTurn,expectedRevision:1});
+    await repo.confirmSaved({token:rollback.token,snapshotSha256:rollback.snapshotSha256,result:'saved'});
+    assert.equal((await view()).storyCues,undefined);
+  }finally{await repo.close();}
+});
+
+test('story city: new container, water and POIs in a single real SQL turn, reload and click projection',async()=>{
+  const rows=[
+    ...[['town','河西','city'],['canal','运河','natural'],['pier','船埠','building'],['cafe','茶室','building']].map(([id,name,kind])=>({op:'location.upsert',ref:'new:'+id,data:{kind,name,...(id==='town'?{}:{parent_ref:'new:town'})}})),
+    ...[{kind:'water',place_ref:'new:canal',axis:'north_south',value:'canal',wet_side:'unknown'},
+      {kind:'relative',place_ref:'new:pier',other_ref:'new:canal',value:'west_bank'},
+      {kind:'relative',place_ref:'new:cafe',other_ref:'new:canal',value:'east_bank'}]
+        .map(data=>({op:'map.cue',data:{scope_ref:'new:town',...data}}))
+  ];
+  const body='河西城的运河南北走向，西岸有船埠，东岸是茶室。';
+  const {repo}=await makeRepo({responses:[rows.map(r=>JSON.stringify({...r,source:'story:10'})).join('\n')]});
+  try{
+    const draft=await repo.prepareTurn({anchor:anchorFor(IDS.chatA,0),userText:'',assistantText:body,
+      sourceSnapshot:[{key:'story:10',kind:'story',hash:'city-test',text:body}],phaseBatches:['observe'],sceneMaps:true,manual:false});
+    await repo.confirmSaved({token:draft.token,snapshotSha256:draft.snapshotSha256,result:'saved'});
+    const bytes=await repo.exportCurrent();
+    const restored=createSqlRepository({chatUid:IDS.chatA,branchId:IDS.branchMain,branchName:'主线'});await restored.open({bytes});
+    const read=kind=>restored.queryView({kind,branchId:IDS.branchMain,viewMode:'author'});
+    const mapView=await read('map'),catalogView=await read('catalog');
+    await restored.close();
+    const target=mapView.items.find(x=>x.storyCues?.length===3);
+    assert.ok(target,JSON.stringify(draft.receipt.issues));
+    const {projectReferenceData}=await import('../ui/atlas-reference-data.mjs');
+    const {cityInput}=await import('../ui/atlas-urban/panel.mjs');
+    const {solveCity}=await import('../ui/atlas-urban/solve.mjs');
+    const data=projectReferenceData({mapView,catalogView,viewMode:'author'});
+    const visit=n=>n.id===target.mapId?n:n.children?.map(visit).find(Boolean);
+    const input=cityInput(visit(data.ROOT),data);
+    assert.ok(input);
+    const city=solveCity(input);
+    assert.ok(city.ok,city.reason);
+    assert.ok(city.anchors.find(x=>x.name==='船埠').x<city.anchors.find(x=>x.name==='茶室').x);
+  }finally{await repo.close();}
 });

@@ -70,6 +70,7 @@ const FORMAT_SEGMENT = [
 ].join('\n');
 
 const MINIMUM_HELP: Record<string, string> = {
+  'map.cue': '仅限正文或设定有确切依据的空间增量。每行一个关系，source 必填当前完整来源键，无外层 ref。data 必填 scope_ref（所属城市、街区或自然区域地点引用）及 kind。先登记真实地点和 parent_ref，再用目录或同批 new: 引用。绝不编造路网、坐标与商家。',
   'location.upsert': '新建 name；修改 ref + 至少一个变更字段；kind=region/city/district/building/room/natural/vehicle/other；parent_ref=所属地点，mobility=fixed/mobile，anchor_ref=载具锚点；existence_quality=confirmed/inferred/hypothetical，正文明确事实用 confirmed，推断新增地点用 inferred，不能写 story（story 是来源名）；仅知道房间长宽（米）、不知道父图位置时，area={kind:"dimensions",widthM:12,heightM:8,quality:"confirmed",source:"story"}，按资料填写实际数值，不编造从(0,0)起的轮廓；已知范围坐标才用 area={kind:cells,cells:[{x,y}],quality:confirmed/estimated,source:manual/story/worldbook/estimate} 或 {kind:polygon,points:[{x,y}],quality,source}，坐标沿用所属地图尺度，不把米数直接当格数；有已提供 map_ref 才能给 position={x,y,precision:exact/approximate/layout}',
   'character.upsert': '正式新建必须 data.name + data.identity / data.importance / data.importance_reason 至少一个；identity 写有依据的身份，不能只写 role 或 description 代替；role=protagonist/companion/npc，importance=core/recurring/supporting（不用 primary）；候选只需 data.name（data.registration=watch）；修改已有对象用 ref；data.location_ref=已实际到达的现有地点引用，主角与同行人物分别更新落点，不能因原坐标已存在而省略已完成的移动',
   'item.upsert': '新建 name，可用 placement={holder_ref|container_ref|location_ref} 指定初始落点；修改 ref；既有物品换落点用 item.transfer',
@@ -175,11 +176,22 @@ export function buildStagePrompt(input: StagePromptInput): ModelBatchRequest {
   ].join('\n'):FORMAT_SEGMENT
     .replace('{{allowedOperationHelp}}', allowedOperationHelp(allowedOps))
     .replace('{{allowedOperationExamples}}', examples.length ? examples.join('\n') : '{"op":"noop"}')];
+  if(input.phase==='observe'&&allowedOps.includes('map.cue')){
+    system[0]+='\n本次另允许 map.sketch 室外地图简表。简表中直接写当前正文原名，程序负责引用和来源。无需另发同一批地点的 location.upsert 和 map.cue。';
+  }
   if (input.userPresetSegment) system.push(input.userPresetSegment);
 
   const user: string[] = layoutOnly?['任务：为程序选定地图生成完整可绘制布局。','只使用给定 map 引用、kind、尺寸和已登记实体。程序负责几何与比例尺，模型只给约束。','沿用已保存约束的稳定 ID；删除只能显式写 spec.deletes。即使正文无变化，也必须完成本图布局。']:[...(PHASE_TASK[input.phase] ?? [])];
 
   if (input.phase === 'observe') {
+    if(allowedOps.includes('map.cue'))user.push(
+      '当前正文的室外地图优先用一行 map.sketch。每个范围一行，地点、人名原样复制，别抄示例。没有空间变化就省略。示例',
+      '{"op":"map.sketch","data":{"范围":"云岭山地","环境":"山地","地点":[["松林营地","营地"],["西隘","山口"]],"关系":[["西隘","北","松林营地"],["松林营地","小径","西隘"]],"主角":"小清","人物":[["小清","松林营地","西隘"]]}}',
+      '范围填当前区域或城镇名，环境选山地、野外、海洋、城市、街区。地点用[名称,类型]或只写名称。类型如山峰、山口、森林、湖泊、营地、遗迹、岛屿、港口、锚地、暗礁、客栈、公园。城市形态可选网格、老城、山城、放射，放射可填中心地点。不要凭时代编造路网。',
+      '关系每行[甲,东/南/西/北/附近/岛上,乙]表示甲在乙的该方位。区域另可写[甲,小径/航线/封闭,乙]，只记原文明示通路，按途经地点分段。人物可选[姓名,当前地点,计划目的地]，没有计划省略末项，计划和远望不代表到达。普通人物及物品更新继续用原操作，避免重复创建。简表不写坐标、来源编号或内部ID。',
+      '复杂城市水系、室内和世界书资料用原协议。同一地点不要重复两种写法。map.cue 带当前 source 和 scope_ref，kind=form 用 grid/radial/organic/hillside，kind=biome 用 mountain/wilderness/ocean，kind=link 用 trail/sea_lane/blocked 加 from_ref、to_ref。role 和 relative 指定 place_ref，relative 另加 other_ref 和 value。',
+      'water 指定 place_ref、value=river/canal/coast/lake、axis=east_west/north_south/unknown、wet_side=east/west/north/south/unknown。海岸和湖的轴向填 unknown，只有海岸写具体水侧。岸别用 relative 的 north_bank/south_bank/east_bank/west_bank。crossing 的 place_ref 为通道，other_ref 为水体，value=bridge/ferry/tunnel。封桥用 access 的 closed/open。已到达才写 via。');
+
     user.push(`现有对象短引用：${(input.entityRefs ?? []).join('、') || '（无）'}`);
     user.push(`相关世界书：${(input.lorebookSources ?? []).join('、') || '（无）'}`);
     user.push(`本轮用户行动：${input.userSource ?? ''}`);

@@ -1,0 +1,27 @@
+{
+  "catalog": {
+    "L1": "松林市",
+    "L2": "松林车站",
+    "L3": "雨巷咖啡馆"
+  },
+  "source": {
+    "story:53": "从松林车站到雨巷咖啡馆有一条步行道路，沿路长350米。"
+  },
+  "geography": [
+    {
+      "op": "route.propose",
+      "ref": "new:route:station_cafe",
+      "data": {
+        "from_ref": "L2",
+        "to_ref": "L3",
+        "kind": "road",
+        "modes": [
+          "walk"
+        ],
+        "distance_m": 350,
+        "quality": "confirmed"
+      },
+      "source": "story:53"
+    }
+  ]
+}

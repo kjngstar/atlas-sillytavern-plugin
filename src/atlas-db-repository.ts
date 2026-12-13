@@ -1,4 +1,5 @@
 import { workPlanLimits } from './atlas-work-batching.ts';
+import {storyCueGroups} from './atlas-story-cues.ts';
 import {buildSqlForegroundRequest} from './atlas-sql-model-context.ts';
 import {LAYOUT_CONTEXT_FRAME_KEY, buildSqlLayoutTask, computeMapLayoutSignature, unknownLayoutEntityRefs} from './atlas-sql-layout-task.ts';
 import { planFunctionalAreaProjections } from './atlas-functional-areas.ts';
@@ -24,6 +25,7 @@ import { validateCandidate } from './atlas-db-invariants.ts';
 import { ATLAS_SEMANTIC_OPS } from './atlas-ops-contract.ts';
 import { buildAtomicGroups, orderGroups } from './atlas-ops-groups.ts';
 import { compileOperations, defaultMakeId } from './atlas-ops-compile.ts';
+import { expandSketches } from './atlas-map-sketch.ts';
 import { extractPayload, looksLikeSql, parseOperations } from './atlas-ops-parser.ts';
 import { buildRepairBatch, mergeRepair } from './atlas-ops-repair.ts';
 import { buildStagePrompt } from './atlas-ops-prompts.ts';
@@ -1538,7 +1540,10 @@ export function createSqlRepository(options: RepositoryOptions) {
           modelPhaseFailed = true;
           continue;
         }
-        const parsed = parseOperations(extracted.payload, { phase });
+        const parsed = parseOperations(extracted.payload, { phase, acceptSketch:phase==='observe' });
+        if(phase==='observe'){
+          parsed.operations=expandSketches(parsed.operations,{tables,branch:branchId,refs:foregroundKnownRefs,sources:sourceSnapshot},parsed.issues);
+        }
         if (parsed.incomplete) responseIncomplete = true;
         allIssues.push(...parsed.issues);
         if (parsed.explicitNoop) explicitNoop = true;
@@ -1648,7 +1653,10 @@ export function createSqlRepository(options: RepositoryOptions) {
       }
       if(input.historyRepair&&(applied.journalIssues.length||groupResults.some(g=>g.status==='rejected'||g.status==='blocked')))throw new AtlasDbError('HISTORY_REPAIR_FAILED','历史修复未通过引用、外键或日志校验；候选未发布',{groups:groupResults});
 
-      const rejected = groupResults.filter((g) => g.status === 'rejected');
+      // A missing source cannot be repaired by inventing another source.
+      // Story cues have no repair-phase writer and must not cause an extra request.
+      const cueIds=new Set(parsedOperations.filter(o=>o.value.op==='map.cue').map(o=>o.opId));
+      const rejected = groupResults.filter(g=>g.status==='rejected'&&!g.opIds.every(id=>cueIds.has(id)));
       const rejectedSnapshot = [...rejected];
       // 4) 一次定向纠错（每个响应批次最多一次）
       if (rejected.length > 0 && !input.manual && options.modelPort) {
@@ -2764,6 +2772,20 @@ export function createSqlRepository(options: RepositoryOptions) {
         }
       }
 
+      // Clear stale overlays on real moves, including turns with no new map cues.
+      const changedActors=compiled.merged.mutations.some(m=>m.table==='characters')||
+        queryBound(candidateDb,"SELECT 1 FROM turn_changes WHERE turn_id=? AND target_table='characters' LIMIT 1",[turnId]).length>0;
+      const refreshScopes=changedActors?queryBound(candidateDb,
+        "SELECT container_location_id AS scope FROM maps WHERE branch_id=? AND status='active' AND frame_json LIKE ?",
+        [branchId,'%"atlasStoryCuesV1"%']).map(r=>String(r.scope)):[];
+      if(refreshScopes.length||compiled.merged.effects?.some(e=>e.type==='storyCue')){
+        const cues=storyCueGroups(createTableReadPort(requireDb()),createTableReadPort(candidateDb),branchId,turnId,compiled.merged.effects??[],allIssues,refreshScopes);
+        for(const group of cues){
+          const saved=applyGroups(candidateDb,[group],{branchId,turnId,attemptId:'story-cues',validate:true});
+          groupResults.push(...saved.groups);
+          if(saved.journalIssues.length)throw new AtlasDbError('JOURNAL_WRITE_FAILED','空间线索日志失败',{});
+        }
+      }
       const sceneAudit = auditSavedSpatialMoves({ db: candidateDb, beforeDb: requireDb(), branchId, turnId });
       if (sceneAudit.groups.length) {
         const audited = applyGroups(candidateDb, sceneAudit.groups, { branchId, turnId, attemptId: 'scene-audit', validate: true });

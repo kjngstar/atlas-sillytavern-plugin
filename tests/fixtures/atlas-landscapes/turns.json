@@ -1,0 +1,1806 @@
+[
+  {
+    "id": "Ridge",
+    "name": "霜脊山地",
+    "story": "霜脊山地里，白鹿营地在风口以南，穿过风口往北就是观星台遗址。西边是霜刃峰，东边是赤岩峰。冷杉林在白鹿营地西边，林子以北有一座冰湖。山径从白鹿营地经风口通往观星台遗址，另有小径从营地去冷杉林。沈舟还在营地，准备去遗址。阿宁在风口。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:zone",
+        "data": {
+          "name": "霜脊山地",
+          "kind": "region"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "biome",
+          "scope_ref": "new:zone",
+          "value": "mountain"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p0",
+        "data": {
+          "name": "白鹿营地",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "value": "camp"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p1",
+        "data": {
+          "name": "风口",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p1",
+          "value": "pass"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p2",
+        "data": {
+          "name": "观星台遗址",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "value": "ruins"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p3",
+        "data": {
+          "name": "霜刃峰",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p3",
+          "value": "summit"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p4",
+        "data": {
+          "name": "赤岩峰",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "value": "summit"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p5",
+        "data": {
+          "name": "冷杉林",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "value": "forest"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p6",
+        "data": {
+          "name": "冰湖",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p6",
+          "value": "lake"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "other_ref": "new:p1",
+          "value": "south"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "other_ref": "new:p1",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p3",
+          "other_ref": "new:p1",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "other_ref": "new:p1",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "other_ref": "new:p0",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p6",
+          "other_ref": "new:p5",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p0",
+          "to_ref": "new:p1",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p1",
+          "to_ref": "new:p2",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p0",
+          "to_ref": "new:p5",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:p0",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:p1"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:zone",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:p2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Ocean",
+    "name": "星潮海域",
+    "story": "星潮海域中，白帆港在西边，东面是青螺岛，北面是灯塔岛，雾礁在两港之间。东沙港在雾礁以东。青螺岛上有月湾港。南锚地在雾礁以南。白帆港有航线经南锚地去东沙港，南锚地另有航线到月湾港。沈舟在白帆港等船去东沙港。阿宁在月湾港。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:zone",
+        "data": {
+          "name": "星潮海域",
+          "kind": "region"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "biome",
+          "scope_ref": "new:zone",
+          "value": "ocean"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p0",
+        "data": {
+          "name": "白帆港",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "value": "harbor"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p1",
+        "data": {
+          "name": "青螺岛",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p1",
+          "value": "island"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p2",
+        "data": {
+          "name": "灯塔岛",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "value": "island"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p3",
+        "data": {
+          "name": "雾礁",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p3",
+          "value": "reef"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p4",
+        "data": {
+          "name": "东沙港",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "value": "harbor"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p5",
+        "data": {
+          "name": "月湾港",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "value": "harbor"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p6",
+        "data": {
+          "name": "南锚地",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p6",
+          "value": "anchorage"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "other_ref": "new:p3",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p1",
+          "other_ref": "new:p0",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "other_ref": "new:p3",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "other_ref": "new:p3",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "other_ref": "new:p1",
+          "value": "on"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p6",
+          "other_ref": "new:p3",
+          "value": "south"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p0",
+          "to_ref": "new:p6",
+          "value": "sea_lane"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p6",
+          "to_ref": "new:p4",
+          "value": "sea_lane"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p6",
+          "to_ref": "new:p5",
+          "value": "sea_lane"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:p0",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:p5"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:zone",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:p4"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Wilds",
+    "name": "鹿鸣原野",
+    "story": "鹿鸣原野中，猎人营地在碧潭西边，石门遗迹在碧潭东边。北面是白桦林，南面有一眼温泉。白桦林东边的洞穴尚无人探过。林间小径由猎人营地经白桦林抵达石门遗迹，南面的小径从营地通往温泉。沈舟准备从营地去遗迹，阿宁在温泉。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:zone",
+        "data": {
+          "name": "鹿鸣原野",
+          "kind": "region"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "biome",
+          "scope_ref": "new:zone",
+          "value": "wilderness"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p0",
+        "data": {
+          "name": "猎人营地",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "value": "camp"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p1",
+        "data": {
+          "name": "碧潭",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p1",
+          "value": "lake"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p2",
+        "data": {
+          "name": "石门遗迹",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "value": "ruins"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p3",
+        "data": {
+          "name": "白桦林",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p3",
+          "value": "forest"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p4",
+        "data": {
+          "name": "温泉",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "value": "spring"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:p5",
+        "data": {
+          "name": "无名洞穴",
+          "kind": "natural",
+          "parent_ref": "new:zone"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "value": "cave"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p0",
+          "other_ref": "new:p1",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p2",
+          "other_ref": "new:p1",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p3",
+          "other_ref": "new:p1",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p4",
+          "other_ref": "new:p1",
+          "value": "south"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:zone",
+          "place_ref": "new:p5",
+          "other_ref": "new:p3",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p0",
+          "to_ref": "new:p3",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p3",
+          "to_ref": "new:p2",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "link",
+          "scope_ref": "new:zone",
+          "from_ref": "new:p0",
+          "to_ref": "new:p4",
+          "value": "trail"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:p0",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:p4"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:zone",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:p2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Sparse",
+    "name": "雁江府",
+    "story": "我在雁江府的长风客栈醒来，想去临水戏院。阿宁已经去了望江茶楼。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:city",
+        "data": {
+          "name": "雁江府",
+          "kind": "city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:inn",
+        "data": {
+          "name": "长风客栈",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:tea",
+        "data": {
+          "name": "望江茶楼",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:opera",
+        "data": {
+          "name": "临水戏院",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:inn",
+          "value": "inn"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "value": "cafe"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:opera",
+          "value": "stage"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:inn",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:tea"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:city",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:opera"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Yanjiang",
+    "name": "雁江府",
+    "story": "雁江府有城墙，老街沿院墙弯弯曲曲。雁江横贯东西。长风客栈、北市、同春堂和望江茶楼在北岸，茶楼在客栈以东。南岸有盐运码头、问津书院和临水戏院，戏院在码头以东。西木桥和东石桥横跨雁江，东石桥在西木桥以东。沈舟还在客栈，准备去戏院。阿宁在茶楼等消息。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:city",
+        "data": {
+          "name": "雁江府",
+          "kind": "city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:river",
+        "data": {
+          "name": "雁江",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:inn",
+        "data": {
+          "name": "长风客栈",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:tea",
+        "data": {
+          "name": "望江茶楼",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:dock",
+        "data": {
+          "name": "盐运码头",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:north",
+        "data": {
+          "name": "北市",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:opera",
+        "data": {
+          "name": "临水戏院",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:east",
+        "data": {
+          "name": "东石桥",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:west",
+        "data": {
+          "name": "西木桥",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:book",
+        "data": {
+          "name": "问津书院",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:hall",
+        "data": {
+          "name": "同春堂",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "form",
+          "scope_ref": "new:city",
+          "value": "organic"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "setting",
+          "scope_ref": "new:city",
+          "value": "enclosed"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "water",
+          "scope_ref": "new:city",
+          "place_ref": "new:river",
+          "value": "river",
+          "axis": "east_west",
+          "wet_side": "unknown"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:inn",
+          "value": "inn"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "value": "cafe"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:dock",
+          "value": "pier"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:north",
+          "value": "market"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:opera",
+          "value": "stage"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:book",
+          "value": "academy"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:hall",
+          "value": "hospital"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:inn",
+          "other_ref": "new:river",
+          "value": "north_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "other_ref": "new:river",
+          "value": "north_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:north",
+          "other_ref": "new:river",
+          "value": "north_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:dock",
+          "other_ref": "new:river",
+          "value": "south_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:dock",
+          "other_ref": "new:river",
+          "value": "along"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:opera",
+          "other_ref": "new:river",
+          "value": "south_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:book",
+          "other_ref": "new:river",
+          "value": "south_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:hall",
+          "other_ref": "new:river",
+          "value": "north_bank"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "new:city",
+          "place_ref": "new:east",
+          "other_ref": "new:river",
+          "value": "bridge"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "new:city",
+          "place_ref": "new:west",
+          "other_ref": "new:river",
+          "value": "bridge"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:east",
+          "other_ref": "new:west",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "other_ref": "new:inn",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:opera",
+          "other_ref": "new:dock",
+          "value": "east"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:inn",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:tea"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:city",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:opera"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Tide",
+    "name": "潮音港",
+    "story": "潮音港东临大海，主街从潮汐广场向外放射。海边有渔人码头，西站在广场以西。海洋馆在广场以南，港务局在北面，还有海风公园和白帆旅馆。沈舟打算从西站去码头，阿宁在海洋馆。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:city",
+        "data": {
+          "name": "潮音港",
+          "kind": "city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:bay",
+        "data": {
+          "name": "东海湾",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:plaza",
+        "data": {
+          "name": "潮汐广场",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:pier",
+        "data": {
+          "name": "渔人码头",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:station",
+        "data": {
+          "name": "西站",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:museum",
+        "data": {
+          "name": "海洋馆",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:port",
+        "data": {
+          "name": "港务局",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:park",
+        "data": {
+          "name": "海风公园",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:hotel",
+        "data": {
+          "name": "白帆旅馆",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "form",
+          "scope_ref": "new:city",
+          "value": "radial",
+          "place_ref": "new:plaza"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "water",
+          "scope_ref": "new:city",
+          "place_ref": "new:bay",
+          "value": "coast",
+          "axis": "unknown",
+          "wet_side": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:plaza",
+          "value": "venue"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:pier",
+          "value": "pier"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:station",
+          "value": "station"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:museum",
+          "value": "museum"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:port",
+          "value": "port_office"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:park",
+          "value": "park"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:hotel",
+          "value": "inn"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:pier",
+          "other_ref": "new:bay",
+          "value": "along"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:station",
+          "other_ref": "new:plaza",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:museum",
+          "other_ref": "new:plaza",
+          "value": "south"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:port",
+          "other_ref": "new:plaza",
+          "value": "north"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:station",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:museum"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:city",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:pier"
+        }
+      }
+    ]
+  },
+  {
+    "id": "Pines",
+    "name": "松岚镇",
+    "story": "松岚镇沿山坡分层而建，横街顺着等高线延伸，各层由坡道相连。山脚车站在南，松岚书院在车站北边，望云台在书院以北。茶场在书院以西，东市在书院以东，另有一间木作坊、一座山林公园和青松客舍。沈舟刚到车站，准备去望云台，阿宁在书院等他。",
+    "ops": [
+      {
+        "op": "location.upsert",
+        "ref": "new:city",
+        "data": {
+          "name": "松岚镇",
+          "kind": "city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:station",
+        "data": {
+          "name": "山脚车站",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:school",
+        "data": {
+          "name": "松岚书院",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:peak",
+        "data": {
+          "name": "望云台",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:tea",
+        "data": {
+          "name": "茶场",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:market",
+        "data": {
+          "name": "东市",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:wood",
+        "data": {
+          "name": "木作坊",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:park",
+        "data": {
+          "name": "山林公园",
+          "kind": "other",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "location.upsert",
+        "ref": "new:inn",
+        "data": {
+          "name": "青松客舍",
+          "kind": "building",
+          "parent_ref": "new:city"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "form",
+          "scope_ref": "new:city",
+          "value": "hillside"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:station",
+          "value": "station"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:school",
+          "value": "academy"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:peak",
+          "value": "venue"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "value": "venue"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:market",
+          "value": "market"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:wood",
+          "value": "workshop"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:park",
+          "value": "park"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "role",
+          "scope_ref": "new:city",
+          "place_ref": "new:inn",
+          "value": "inn"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:school",
+          "other_ref": "new:station",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:peak",
+          "other_ref": "new:school",
+          "value": "north"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:tea",
+          "other_ref": "new:school",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "new:city",
+          "place_ref": "new:market",
+          "other_ref": "new:school",
+          "value": "east"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:mainpc",
+        "data": {
+          "name": "沈舟",
+          "identity": "旅人",
+          "location_ref": "new:station",
+          "role": "protagonist"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "ref": "new:companion",
+        "data": {
+          "name": "阿宁",
+          "identity": "旅人",
+          "location_ref": "new:school"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "new:city",
+          "actor_ref": "new:mainpc",
+          "to_ref": "new:peak"
+        }
+      }
+    ]
+  }
+]

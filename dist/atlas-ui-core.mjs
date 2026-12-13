@@ -40,7 +40,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_ATLAS_BUILD_INFO_default;
 var init_define_ATLAS_BUILD_INFO = __esm({
   "<define:__ATLAS_BUILD_INFO__>"() {
-    define_ATLAS_BUILD_INFO_default = { pluginVersion: "0.9.101", buildId: "build-f61759cda2240332", buildCommit: "3f7c731bb7c7e8c6873bf55de717a28d46190b96", buildDirty: false };
+    define_ATLAS_BUILD_INFO_default = { pluginVersion: "0.9.106", buildId: "build-d92ce0aeb5755f87", buildCommit: "b0da5dad62601059a52783be9f0b21c88c4dee6a", buildDirty: true };
   }
 });
 
@@ -4953,6 +4953,32 @@ var init_atlas_player_view_scope = __esm({
   }
 });
 
+// src/atlas-story-cues.ts
+var schema, cueFields;
+var init_atlas_story_cues = __esm({
+  "src/atlas-story-cues.ts"() {
+    "use strict";
+    init_define_ATLAS_BUILD_INFO();
+    init_atlas_ops_compile_types();
+    init_atlas_ops_refs();
+    schema = {
+      biome: "value",
+      link: "from_ref to_ref value",
+      form: "value",
+      setting: "value",
+      role: "place_ref value",
+      relative: "place_ref other_ref value",
+      water: "value axis wet_side",
+      crossing: "place_ref other_ref value",
+      access: "place_ref value",
+      intent: "actor_ref to_ref",
+      cancel: "actor_ref to_ref",
+      via: "actor_ref from_ref via_ref to_ref"
+    };
+    cueFields = [.../* @__PURE__ */ new Set(["scope_ref", "kind", ...Object.values(schema).flatMap((s) => s.split(" "))])];
+  }
+});
+
 // src/atlas-db-views.ts
 var init_atlas_db_views = __esm({
   "src/atlas-db-views.ts"() {
@@ -4970,6 +4996,7 @@ var init_atlas_db_views = __esm({
     init_atlas_spatial();
     init_atlas_space_canonical();
     init_atlas_spatial_profile();
+    init_atlas_story_cues();
   }
 });
 
@@ -5077,6 +5104,7 @@ var init_atlas_ops_normalize = __esm({
     init_atlas_runtime_limits();
     init_atlas_ops_errors();
     init_atlas_location_kinds();
+    init_atlas_story_cues();
     LAYOUT_REQUEST_KINDS = ["floor", "city", "overview"];
     LAYOUT_KIND_COLLECTIONS = {
       floor: ["rooms", "contents", "actors", "items"],
@@ -5089,6 +5117,7 @@ var init_atlas_ops_normalize = __esm({
     SPACE_PATCH_CHANGE_FIELDS = ["openingState", "locked", "material", "present", "destroyed", "canOpen", "blocksMovement", "blocksSight"];
     SPACE_PATCH_ALLOWED_FIELDS = ["objectRef", "locationRef", "mapRef", ...SPACE_PATCH_CHANGE_FIELDS];
     OP_KNOWN_FIELDS = {
+      "map.cue": cueFields,
       "location.upsert": [
         "name",
         "aliases",
@@ -5770,6 +5799,16 @@ var init_atlas_ops_compile = __esm({
     init_atlas_ops_geography();
     init_atlas_spatial_request();
     init_atlas_ops_space_state();
+    init_atlas_story_cues();
+  }
+});
+
+// src/atlas-map-sketch.ts
+var init_atlas_map_sketch = __esm({
+  "src/atlas-map-sketch.ts"() {
+    "use strict";
+    init_define_ATLAS_BUILD_INFO();
+    init_atlas_db_envelope();
   }
 });
 
@@ -6155,6 +6194,7 @@ var init_atlas_db_repository = __esm({
     "use strict";
     init_define_ATLAS_BUILD_INFO();
     init_atlas_work_batching();
+    init_atlas_story_cues();
     init_atlas_sql_model_context();
     init_atlas_sql_layout_task();
     init_atlas_functional_areas();
@@ -6168,6 +6208,7 @@ var init_atlas_db_repository = __esm({
     init_atlas_ops_contract();
     init_atlas_ops_groups();
     init_atlas_ops_compile();
+    init_atlas_map_sketch();
     init_atlas_ops_parser();
     init_atlas_ops_repair();
     init_atlas_ops_prompts();
@@ -11707,7 +11748,7 @@ function createAtlasSettingsRoutes(deps) {
       plugin: "atlas",
       // 0.9.18 起与 ATLAS_PLUGIN_VERSION 同步（此前自 0.9.2 起一直烂着没人查——
       // tests/atlas-server-plugin.test.mjs 的 health 版本一致性断言防再犯）
-      version: "0.9.101",
+      version: "0.9.106",
       protocolVersion: 1,
       time: now()
     });

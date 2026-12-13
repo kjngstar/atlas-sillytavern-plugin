@@ -1,0 +1,107 @@
+[
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "water",
+      "scope_ref": "L1",
+      "place_ref": "L6",
+      "value": "coast",
+      "axis": "east_west",
+      "wet_side": "north"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "water",
+      "scope_ref": "L1",
+      "place_ref": "L6",
+      "value": "lake",
+      "axis": "unknown",
+      "wet_side": "east"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "intent",
+      "scope_ref": "L1",
+      "to_ref": "L2"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "role",
+      "scope_ref": "L1",
+      "place_ref": "L2",
+      "value": "cafe",
+      "x": 12
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "via",
+      "scope_ref": "L1",
+      "actor_ref": "C1",
+      "to_ref": "L2",
+      "from_ref": "L3"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "setting",
+      "scope_ref": "L1",
+      "value": "template-1"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "relative",
+      "scope_ref": "L1",
+      "place_ref": "L2",
+      "value": "behind",
+      "other_ref": "L3"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "access",
+      "scope_ref": "L1",
+      "place_ref": "L2",
+      "value": "broken"
+    },
+    "source": "story:2"
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "intent",
+      "scope_ref": "L1",
+      "actor_ref": "C1",
+      "to_ref": "L2"
+    }
+  },
+  {
+    "op": "map.cue",
+    "data": {
+      "kind": "intent",
+      "scope_ref": "L1",
+      "actor_ref": "C1",
+      "to_ref": "L2"
+    },
+    "source": "story:2",
+    "seed": 5
+  }
+]

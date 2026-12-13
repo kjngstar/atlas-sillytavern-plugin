@@ -2201,6 +2201,1048 @@
     return { observe: 1, construction: 1, evidence: settings.evidenceBatches, maps: settings.mapBatches, characters: settings.characterBatches, outcomes: settings.outcomeBatches };
   }
 
+  // src/atlas-story-cues.ts
+  init_define_ATLAS_BUILD_INFO();
+
+  // src/atlas-ops-compile-types.ts
+  init_define_ATLAS_BUILD_INFO();
+  function emptyCompileResult() {
+    return { mutations: [], readSet: [], dependencies: [], issues: [] };
+  }
+  function mergeCompileResults(results) {
+    const merged = { mutations: [], readSet: [], dependencies: [], issues: [] };
+    const readMap = /* @__PURE__ */ new Map();
+    for (const r of results) {
+      merged.mutations.push(...r.mutations);
+      merged.issues.push(...r.issues);
+      for (const dep of r.dependencies) if (!merged.dependencies.includes(dep)) merged.dependencies.push(dep);
+      for (const read of r.readSet) {
+        const key = `${read.table}\0${read.rowId}`;
+        const existing = readMap.get(key);
+        if (!existing || read.rowRev > existing.rowRev) readMap.set(key, read);
+      }
+      if (r.entityKeyWrites?.length) merged.entityKeyWrites = [...merged.entityKeyWrites ?? [], ...r.entityKeyWrites];
+      if (r.declaredRefs?.length) merged.declaredRefs = [...merged.declaredRefs ?? [], ...r.declaredRefs];
+      if (r.operationKeys?.length) merged.operationKeys = [...merged.operationKeys ?? [], ...r.operationKeys];
+      if (r.effects?.length) merged.effects = [...merged.effects ?? [], ...r.effects];
+    }
+    merged.readSet = [...readMap.values()];
+    return merged;
+  }
+
+  // src/atlas-ops-refs.ts
+  init_define_ATLAS_BUILD_INFO();
+  function refKindPrefix(kind) {
+    switch (kind) {
+      case "location":
+        return "loc";
+      case "character":
+        return "chr";
+      case "item":
+        return "itm";
+      case "faction":
+        return "fac";
+      case "map":
+        return "map";
+      case "route":
+        return "rte";
+      case "action":
+        return "act";
+      case "journey":
+        return "jrn";
+      case "event":
+        return "evt";
+      case "information":
+        return "inf";
+      case "knowledge":
+        return "kno";
+      case "channel":
+        return "chn";
+      case "relation":
+        return "rel";
+      case "rumor_front":
+        return "rfr";
+      case "opportunity":
+        return "opp";
+      case "mention":
+        return "mnt";
+      default:
+        return "ref";
+    }
+  }
+  var SHA256_K = new Uint32Array([
+    1116352408,
+    1899447441,
+    3049323471,
+    3921009573,
+    961987163,
+    1508970993,
+    2453635748,
+    2870763221,
+    3624381080,
+    310598401,
+    607225278,
+    1426881987,
+    1925078388,
+    2162078206,
+    2614888103,
+    3248222580,
+    3835390401,
+    4022224774,
+    264347078,
+    604807628,
+    770255983,
+    1249150122,
+    1555081692,
+    1996064986,
+    2554220882,
+    2821834349,
+    2952996808,
+    3210313671,
+    3336571891,
+    3584528711,
+    113926993,
+    338241895,
+    666307205,
+    773529912,
+    1294757372,
+    1396182291,
+    1695183700,
+    1986661051,
+    2177026350,
+    2456956037,
+    2730485921,
+    2820302411,
+    3259730800,
+    3345764771,
+    3516065817,
+    3600352804,
+    4094571909,
+    275423344,
+    430227734,
+    506948616,
+    659060556,
+    883997877,
+    958139571,
+    1322822218,
+    1537002063,
+    1747873779,
+    1955562222,
+    2024104815,
+    2227730452,
+    2361852424,
+    2428436474,
+    2756734187,
+    3204031479,
+    3329325298
+  ]);
+  function rotr32(value, bits) {
+    return (value >>> bits | value << 32 - bits) >>> 0;
+  }
+  function sha256Hex(text13) {
+    const message = new TextEncoder().encode(text13);
+    const paddedLength = (message.length + 8 >> 6) + 1 << 6;
+    const buffer = new Uint8Array(paddedLength);
+    buffer.set(message);
+    buffer[message.length] = 128;
+    const bitLength = message.length * 8;
+    const view = new DataView(buffer.buffer);
+    view.setUint32(paddedLength - 8, Math.floor(bitLength / 4294967296));
+    view.setUint32(paddedLength - 4, bitLength >>> 0);
+    const state = new Uint32Array([
+      1779033703,
+      3144134277,
+      1013904242,
+      2773480762,
+      1359893119,
+      2600822924,
+      528734635,
+      1541459225
+    ]);
+    const w = new Uint32Array(64);
+    for (let offset = 0; offset < paddedLength; offset += 64) {
+      for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(offset + i * 4);
+      for (let i = 16; i < 64; i += 1) {
+        const x = w[i - 15];
+        const y = w[i - 2];
+        const s0 = rotr32(x, 7) ^ rotr32(x, 18) ^ x >>> 3;
+        const s1 = rotr32(y, 17) ^ rotr32(y, 19) ^ y >>> 10;
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+      }
+      let a = state[0];
+      let b = state[1];
+      let c = state[2];
+      let d = state[3];
+      let e = state[4];
+      let f = state[5];
+      let g = state[6];
+      let h = state[7];
+      for (let i = 0; i < 64; i += 1) {
+        const s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+        const ch = e & f ^ ~e & g;
+        const temp1 = h + s1 + ch + SHA256_K[i] + w[i] >>> 0;
+        const s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+        const maj = a & b ^ a & c ^ b & c;
+        const temp2 = s0 + maj >>> 0;
+        h = g;
+        g = f;
+        f = e;
+        e = d + temp1 >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = temp1 + temp2 >>> 0;
+      }
+      state[0] = state[0] + a >>> 0;
+      state[1] = state[1] + b >>> 0;
+      state[2] = state[2] + c >>> 0;
+      state[3] = state[3] + d >>> 0;
+      state[4] = state[4] + e >>> 0;
+      state[5] = state[5] + f >>> 0;
+      state[6] = state[6] + g >>> 0;
+      state[7] = state[7] + h >>> 0;
+    }
+    let hex = "";
+    for (let i = 0; i < 8; i += 1) hex += state[i].toString(16).padStart(8, "0");
+    return hex;
+  }
+  var NEW_PREFIX = "new:";
+  function newAliasOf(value) {
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    if (!trimmed.startsWith(NEW_PREFIX)) return null;
+    const alias = trimmed.slice(NEW_PREFIX.length).trim();
+    return alias.length > 0 ? alias : null;
+  }
+  function defaultMakeId(anchor, alias, opId, kind) {
+    const digest = sha256Hex([anchor.chatUid, anchor.branchId, anchor.variantKey, alias, opId].join("\0"));
+    return `${refKindPrefix(kind)}_${digest.slice(0, 24)}`;
+  }
+  var REFERENCE_FIELD_KINDS = {
+    ref: null,
+    parent_ref: null,
+    location_ref: "location",
+    target_location_ref: "location",
+    anchor_ref: "location",
+    headquarters_ref: "location",
+    destination_ref: "location",
+    spread_at_ref: "location",
+    place_ref: "location",
+    origin_ref: "location",
+    via_refs: "location",
+    from_ref: "location",
+    to_ref: "location",
+    map_ref: "map",
+    item_ref: "item",
+    container_ref: "item",
+    event_ref: "event",
+    target_event_ref: "event",
+    wait_for_event_ref: "event",
+    information_ref: "information",
+    channel_ref: "channel",
+    opportunity_ref: "opportunity",
+    action_ref: "action",
+    requires_action_ref: "action",
+    route_ref: "route",
+    // 下面这些在字段表里是「实体」而不是某一种实体；RefKind 没有 entity，
+    // 因此默认按人物（最常见），具体类型由操作名或第二遍的类型检查兜住。
+    holder_ref: "character",
+    sender_ref: "character",
+    originator_ref: "character",
+    actor_ref: "character",
+    recipient_ref: "character",
+    subject_ref: "character",
+    object_ref: "character",
+    entity_ref: "character",
+    entity_id: "character",
+    owner_ref: "character",
+    target_ref: "character",
+    other_ref: "character",
+    participants: "character"
+  };
+  var REFERENCE_FIELDS = new Set(Object.keys(REFERENCE_FIELD_KINDS));
+  var OP_REF_KINDS = {
+    "location.upsert": "location",
+    "character.upsert": "character",
+    "item.upsert": "item",
+    "item.transfer": "item",
+    "faction.upsert": "faction",
+    "relation.upsert": "relation",
+    "plan.propose": "action",
+    "plan.revise": "action",
+    "event.propose": "event",
+    "information.propose": "information",
+    "attention.propose": "knowledge",
+    "channel.upsert": "channel",
+    "map.estimate": "map",
+    "map.layout.request": "map",
+    "route.propose": "route"
+  };
+  var EXISTING_TARGET_OPS = /* @__PURE__ */ new Set(["item.transfer", "plan.revise", "map.estimate", "map.layout.request"]);
+  function kindFromOp(op) {
+    const table = OP_REF_KINDS;
+    return table[op] ?? null;
+  }
+  var MAX_SCAN_DEPTH = 12;
+  function scanNewRefs(data, visit) {
+    const walk = (node, field, depth) => {
+      if (depth > MAX_SCAN_DEPTH) return;
+      if (typeof node === "string") {
+        const alias = newAliasOf(node);
+        if (alias !== null && REFERENCE_FIELDS.has(field)) {
+          visit({ alias, field, kind: REFERENCE_FIELD_KINDS[field] ?? null });
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (const item of node) walk(item, field, depth + 1);
+        return;
+      }
+      if (node !== null && typeof node === "object") {
+        for (const [key, value] of Object.entries(node)) walk(value, key, depth + 1);
+      }
+    };
+    if (data !== null && typeof data === "object") {
+      for (const [key, value] of Object.entries(data)) walk(value, key, 1);
+    }
+  }
+  var LAYOUT_SPEC_REF_FIELDS = {
+    rooms: { id: "location" },
+    contents: { roomId: "location" },
+    actors: { id: "character", roomId: "location" },
+    items: { id: "item" },
+    districts: { id: "location" },
+    buildings: { id: "location", districtId: "location", near: "location" },
+    // M4-02：概览集合（02 §10 / 契约 OverviewSpec）。
+    // zones.id 与 zones.near 是**地点**引用（命名河流作为已登记自然地点参与互动）；
+    // links.id 是**路线**引用（不得凭空造路）；features.zoneId 是地点引用，
+    // 而 features.id 是**本图局部视觉 ID**（不进 entity_keys，见 LAYOUT_LOCAL_COLLECTIONS）。
+    zones: { id: "location", near: "location" },
+    links: { id: "route" },
+    features: { zoneId: "location" }
+  };
+  var LAYOUT_LOCAL_COLLECTION = "contents";
+  var LAYOUT_SPEC_SCALAR_REF_FIELDS = {
+    corridorLocationRef: "location"
+  };
+  function scalarRefPath(field) {
+    return `spec.${field}`;
+  }
+  var LAYOUT_LOCAL_COLLECTIONS = {
+    contents: ["id"],
+    features: ["id"]
+  };
+  var LAYOUT_LOCAL_FIELDS = {
+    actors: ["near"],
+    items: ["on"]
+  };
+  var LAYOUT_DELETE_REF_KINDS = {
+    zones: "location",
+    links: "route",
+    rooms: "location",
+    districts: "location",
+    buildings: "location",
+    actors: "character",
+    items: "item",
+    contents: null,
+    features: null
+  };
+  function scanLayoutSpecRefs(spec, visit) {
+    if (spec === null || typeof spec !== "object") return;
+    const root = spec;
+    for (const [field, kind] of Object.entries(LAYOUT_SPEC_SCALAR_REF_FIELDS)) {
+      const alias = newAliasOf(root[field]);
+      if (alias === null) continue;
+      visit({ alias, path: scalarRefPath(field), kind, local: false });
+    }
+    for (const [collection2, fields] of Object.entries(LAYOUT_SPEC_REF_FIELDS)) {
+      const rows4 = root[collection2];
+      if (!Array.isArray(rows4)) continue;
+      for (let i = 0; i < rows4.length; i += 1) {
+        const row3 = rows4[i];
+        if (row3 === null || typeof row3 !== "object") continue;
+        const record4 = row3;
+        for (const [field, kind] of Object.entries(fields)) {
+          const alias = newAliasOf(record4[field]);
+          if (alias === null) continue;
+          visit({ alias, path: `spec.${collection2}[${i}].${field}`, kind, local: false });
+        }
+        for (const field of LAYOUT_LOCAL_FIELDS[collection2] ?? []) {
+          const alias = newAliasOf(record4[field]);
+          if (alias === null) continue;
+          visit({ alias, path: `spec.${collection2}[${i}].${field}`, kind: null, local: true });
+        }
+      }
+    }
+  }
+  function newAliasesOf(value) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    const push = (alias) => {
+      if (alias !== null && !seen.has(alias)) {
+        seen.add(alias);
+        out.push(alias);
+      }
+    };
+    if (value && typeof value === "object") {
+      push(newAliasOf(value.ref));
+      scanNewRefs(value.data, (hit) => push(hit.alias));
+      if (value.op === "map.layout.request") {
+        scanLayoutSpecRefs(
+          value.data?.["spec"],
+          (hit) => push(hit.alias)
+        );
+      }
+    }
+    return out;
+  }
+  function makeIssue(code, path, message, severity, retryable, where) {
+    const issue28 = { code, path, message, severity, retryable };
+    if (where && where.line !== void 0) issue28.line = where.line;
+    if (where && where.opId !== void 0) issue28.opId = where.opId;
+    if (where && where.groupId !== void 0) issue28.groupId = where.groupId;
+    if (where && where.dependencyId !== void 0) issue28.dependencyId = where.dependencyId;
+    return issue28;
+  }
+  function refPath(field) {
+    if (!field) return "$.ref";
+    return field.startsWith("$.") ? field : `$.data.${field}`;
+  }
+  function normalizeEntry(entry) {
+    const alias = typeof entry.alias === "string" ? entry.alias.trim() : "";
+    const bare = alias.startsWith(NEW_PREFIX) ? alias.slice(NEW_PREFIX.length).trim() : alias;
+    return {
+      alias: bare,
+      id: typeof entry.id === "string" ? entry.id : String(entry.id),
+      kind: entry.kind,
+      rowRev: typeof entry.rowRev === "number" ? entry.rowRev : null,
+      declaredByOpId: typeof entry.declaredByOpId === "string" ? entry.declaredByOpId : null
+    };
+  }
+  function createRefScope(seed = []) {
+    const byAlias = /* @__PURE__ */ new Map();
+    const byId9 = /* @__PURE__ */ new Map();
+    const ambiguousAliases = /* @__PURE__ */ new Set();
+    const order = [];
+    const orderKeys = /* @__PURE__ */ new Set();
+    const remember = (entry) => {
+      if (entry.alias.length === 0) return;
+      const key = `${entry.alias}\0${entry.id}`;
+      if (orderKeys.has(key)) return;
+      orderKeys.add(key);
+      order.push(entry);
+    };
+    const fillMissing = (target2, incoming) => {
+      if (target2.rowRev === null && incoming.rowRev !== null) target2.rowRev = incoming.rowRev;
+      if (target2.declaredByOpId === null && incoming.declaredByOpId !== null) {
+        target2.declaredByOpId = incoming.declaredByOpId;
+      }
+    };
+    const register = (raw) => {
+      const entry = normalizeEntry(raw);
+      if (entry.alias.length === 0 && entry.id.length === 0) return;
+      let canonical = entry;
+      if (entry.alias.length > 0) {
+        const existing = byAlias.get(entry.alias);
+        if (!existing) {
+          byAlias.set(entry.alias, entry);
+        } else if (existing.id !== entry.id) {
+          ambiguousAliases.add(entry.alias);
+        } else {
+          fillMissing(existing, entry);
+          canonical = existing;
+        }
+      }
+      if (entry.id.length > 0) {
+        const existingById = byId9.get(entry.id);
+        if (!existingById) byId9.set(entry.id, entry);
+        else fillMissing(existingById, entry);
+      }
+      remember(canonical);
+    };
+    for (const entry of seed) register(entry);
+    return {
+      get(alias) {
+        const raw = typeof alias === "string" ? alias.trim() : "";
+        if (raw.length === 0) return null;
+        if (!ambiguousAliases.has(raw)) {
+          const direct = byAlias.get(raw);
+          if (direct) return direct;
+        }
+        if (raw.startsWith(NEW_PREFIX)) {
+          const bare = raw.slice(NEW_PREFIX.length).trim();
+          if (bare.length > 0 && !ambiguousAliases.has(bare)) {
+            const declared = byAlias.get(bare);
+            if (declared) return declared;
+          }
+        }
+        return byId9.get(raw) ?? null;
+      },
+      all() {
+        return [...order];
+      },
+      declare(entry) {
+        register(entry);
+      },
+      byId(id2) {
+        const raw = typeof id2 === "string" ? id2.trim() : "";
+        if (raw.length === 0) return null;
+        return byId9.get(raw) ?? null;
+      }
+    };
+  }
+  function declareRefs(ops, ctx) {
+    const issues = [];
+    const aliasById = /* @__PURE__ */ new Map();
+    const declared = [];
+    const list4 = Array.isArray(ops) ? ops : [];
+    const seedScope = createRefScope(ctx.seed ?? []);
+    const makeId = ctx.makeId ?? ((kind, opId, alias) => defaultMakeId(ctx.anchor, alias, opId, kind));
+    const hints = /* @__PURE__ */ new Map();
+    for (const op of list4) {
+      scanNewRefs(op?.value?.data, (hit) => {
+        if (hit.kind !== null && !hints.has(hit.alias)) hints.set(hit.alias, hit.kind);
+      });
+      if (op?.value?.op === "map.layout.request") {
+        scanLayoutSpecRefs(op?.value?.data?.["spec"], (hit) => {
+          if (hit.kind !== null && !hit.local && !hints.has(hit.alias)) hints.set(hit.alias, hit.kind);
+        });
+      }
+    }
+    const firstDeclaration = /* @__PURE__ */ new Map();
+    for (const op of list4) {
+      const value = op?.value;
+      const refRaw = typeof value?.ref === "string" ? value.ref.trim() : "";
+      const alias = newAliasOf(refRaw);
+      if (alias !== null && EXISTING_TARGET_OPS.has(String(value?.op))) continue;
+      if (alias === null) {
+        if (refRaw.length > 0) {
+          const seeded = seedScope.get(refRaw);
+          aliasById.set(refRaw, seeded ? seeded.id : refRaw);
+        }
+        continue;
+      }
+      const previous = firstDeclaration.get(alias);
+      if (previous) {
+        issues.push(
+          makeIssue(
+            "REF_AMBIGUOUS",
+            "$.ref",
+            `new:${alias} 在本批被重复声明：op ${previous.opId}（第 ${previous.line} 行）与 op ${op.opId}（第 ${op.line} 行）。不静默保留第一个，必须由模型消歧或分别使用新别名。`,
+            "error",
+            true,
+            { line: op.line, opId: op.opId }
+          )
+        );
+        continue;
+      }
+      firstDeclaration.set(alias, { opId: op.opId, line: op.line });
+      const opName = typeof value?.op === "string" ? value.op : "";
+      const kind = kindFromOp(opName) ?? hints.get(alias) ?? "mention";
+      const rawId = makeId(kind, op.opId, alias);
+      const id2 = typeof rawId === "string" && rawId.trim().length > 0 ? rawId.trim() : defaultMakeId(ctx.anchor, alias, op.opId, kind);
+      const entry = { alias, id: id2, kind, rowRev: null, declaredByOpId: op.opId };
+      declared.push(entry);
+      aliasById.set(alias, id2);
+    }
+    return { declared, aliasById, issues };
+  }
+  function expectedLabel(expectedKind) {
+    if (expectedKind === null) return "任意类型";
+    return Array.isArray(expectedKind) ? expectedKind.join("/") : expectedKind;
+  }
+  function kindAllowed(kind, expectedKind) {
+    if (expectedKind === null) return true;
+    return Array.isArray(expectedKind) ? expectedKind.includes(kind) : expectedKind === kind;
+  }
+  function checkKind(entry, raw, expectedKind, where) {
+    if (kindAllowed(entry.kind, expectedKind)) return { entry, issues: [] };
+    const opNote = where?.opId ? `（来源 op ${where.opId}）` : "";
+    return {
+      entry: null,
+      issues: [
+        makeIssue(
+          "REF_TYPE_MISMATCH",
+          refPath(where?.field),
+          `引用「${raw}」指向 ${entry.kind}（ID ${entry.id}），此处需要 ${expectedLabel(expectedKind)}${opNote}。`,
+          "error",
+          true,
+          { line: where?.line, opId: where?.opId }
+        )
+      ]
+    };
+  }
+  function resolveRef(ref2, expectedKind, scope, where) {
+    const raw = typeof ref2 === "string" ? ref2.trim() : "";
+    if (raw.length === 0) {
+      return {
+        entry: null,
+        issues: [
+          makeIssue(
+            "REF_UNKNOWN",
+            refPath(where?.field),
+            `引用为空（来源 op ${where?.opId ?? "未知"}），需要短引用、稳定 ID 或 new: 别名。`,
+            "error",
+            true,
+            { line: where?.line, opId: where?.opId }
+          )
+        ]
+      };
+    }
+    const isNew = raw.startsWith(NEW_PREFIX);
+    const alias = isNew ? raw.slice(NEW_PREFIX.length).trim() : raw;
+    const entries = scope.all();
+    const aliasMatches = entries.filter((entry) => entry.alias === alias);
+    let candidates = aliasMatches;
+    if (isNew) {
+      const declaredMatches = aliasMatches.filter((entry) => entry.declaredByOpId !== null);
+      candidates = declaredMatches.length > 0 ? declaredMatches : [];
+    }
+    if (candidates.length > 0) {
+      const ids2 = new Set(candidates.map((entry) => entry.id));
+      if (ids2.size > 1) {
+        const detail = candidates.map((entry) => `${entry.id}（${entry.kind}${entry.declaredByOpId ? `，声明自 op ${entry.declaredByOpId}` : ""}）`).join("、");
+        return {
+          entry: null,
+          issues: [
+            makeIssue(
+              "REF_AMBIGUOUS",
+              refPath(where?.field),
+              `引用「${raw}」匹配到多个对象：${detail}。不随机挑选，需要模型改用明确 ID 或消歧${where?.opId ? `（来源 op ${where.opId}）` : ""}。`,
+              "error",
+              true,
+              { line: where?.line, opId: where?.opId }
+            )
+          ]
+        };
+      }
+      return checkKind(candidates[0], raw, expectedKind, where);
+    }
+    if (isNew && aliasMatches.length > 0) {
+      return {
+        entry: null,
+        issues: [
+          makeIssue(
+            "REF_UNKNOWN",
+            refPath(where?.field),
+            `引用「${raw}」在本批没有被任何操作以 ref:"${raw}" 声明；存在的同别名对象不是本批新建，禁止按相似名字自动合并（来源 op ${where?.opId ?? "未知"}）。`,
+            "error",
+            true,
+            { line: where?.line, opId: where?.opId }
+          )
+        ]
+      };
+    }
+    if (!isNew) {
+      const byId9 = scope.byId(raw);
+      if (byId9) return checkKind(byId9, raw, expectedKind, where);
+    }
+    return {
+      entry: null,
+      issues: [
+        makeIssue(
+          "REF_UNKNOWN",
+          refPath(where?.field),
+          `引用「${raw}」无法解析：既不是本批 new: 声明，也不在程序提供的短引用/稳定 ID 中（来源 op ${where?.opId ?? "未知"}）。`,
+          "error",
+          true,
+          { line: where?.line, opId: where?.opId }
+        )
+      ]
+    };
+  }
+  function collectLocalIds(spec) {
+    const pool = /* @__PURE__ */ new Set();
+    for (const [collection2, fields] of Object.entries(LAYOUT_LOCAL_COLLECTIONS)) {
+      const rows4 = spec[collection2];
+      if (!Array.isArray(rows4)) continue;
+      for (const row3 of rows4) {
+        if (row3 === null || typeof row3 !== "object") continue;
+        for (const field of fields) {
+          const id2 = row3[field];
+          if (typeof id2 !== "string") continue;
+          const trimmed = id2.trim();
+          if (trimmed.length === 0) continue;
+          pool.add(trimmed);
+          const bare = newAliasOf(trimmed);
+          if (bare !== null) pool.add(bare);
+        }
+      }
+    }
+    return pool;
+  }
+  function resolveLayoutSpecRefs(spec, scope, where) {
+    const issues = [];
+    const dependencies = [];
+    const seen = /* @__PURE__ */ new Set();
+    const out = { ...spec };
+    const localPool = collectLocalIds(spec);
+    for (const [field, kind] of Object.entries(LAYOUT_SPEC_SCALAR_REF_FIELDS)) {
+      const raw = spec[field];
+      if (raw === void 0 || raw === null) continue;
+      if (typeof raw !== "string") continue;
+      const rawText = raw.trim();
+      const resolved = resolveRef(rawText, kind, scope, {
+        opId: where?.opId,
+        line: where?.line,
+        field: scalarRefPath(field)
+      });
+      if (resolved.entry !== null) {
+        out[field] = resolved.entry.id;
+        if (!seen.has(resolved.entry.id)) {
+          seen.add(resolved.entry.id);
+          dependencies.push(resolved.entry.id);
+        }
+        continue;
+      }
+      let reported = false;
+      for (const item of resolved.issues) {
+        issues.push(item);
+        reported = true;
+      }
+      if (!reported) {
+        issues.push(
+          makeIssue(
+            "REF_UNKNOWN",
+            refPath(scalarRefPath(field)),
+            `引用「${rawText}」无法解析为${kind}；id 必须来自本任务地点目录（来源 op ${where?.opId ?? "未知"}）。`,
+            "error",
+            true,
+            { opId: where?.opId, line: where?.line }
+          )
+        );
+      }
+    }
+    for (const [collection2, fields] of Object.entries(LAYOUT_SPEC_REF_FIELDS)) {
+      const rows4 = spec[collection2];
+      if (!Array.isArray(rows4)) continue;
+      const nextRows = [];
+      for (let i = 0; i < rows4.length; i += 1) {
+        const row3 = rows4[i];
+        if (row3 === null || typeof row3 !== "object") {
+          nextRows.push(row3);
+          continue;
+        }
+        const record4 = { ...row3 };
+        for (const [field, kind] of Object.entries(fields)) {
+          const raw = record4[field];
+          if (typeof raw !== "string") continue;
+          const rawText = raw.trim();
+          if (rawText.length === 0) continue;
+          const resolved = resolveRef(rawText, kind, scope, {
+            opId: where?.opId,
+            line: where?.line,
+            field: `spec.${collection2}[${i}].${field}`
+          });
+          if (resolved.entry !== null) {
+            record4[field] = resolved.entry.id;
+            if (!seen.has(resolved.entry.id)) {
+              seen.add(resolved.entry.id);
+              dependencies.push(resolved.entry.id);
+            }
+            continue;
+          }
+          const isNewRef = rawText.startsWith(NEW_PREFIX);
+          for (const item of resolved.issues) {
+            if (!isNewRef && item.code === "REF_UNKNOWN") continue;
+            issues.push(item);
+          }
+        }
+        for (const field of LAYOUT_LOCAL_FIELDS[collection2] ?? []) {
+          const raw = record4[field];
+          const alias = newAliasOf(raw);
+          if (alias === null) continue;
+          const rawText = typeof raw === "string" ? raw.trim() : "";
+          if (localPool.has(rawText) || localPool.has(alias)) continue;
+          issues.push(
+            makeIssue(
+              "REF_UNKNOWN",
+              refPath(`spec.${collection2}[${i}].${field}`),
+              `局部引用「${alias}」不在本请求 spec.${LAYOUT_LOCAL_COLLECTION} 的家具 ID 中；near/on 只认家具组的局部视觉 ID，不建实体、不按名字猜（来源 op ${where?.opId ?? "未知"}）。`,
+              "error",
+              true,
+              { opId: where?.opId, line: where?.line }
+            )
+          );
+        }
+        nextRows.push(record4);
+      }
+      out[collection2] = nextRows;
+    }
+    const deletes = out["deletes"];
+    if (deletes !== null && typeof deletes === "object" && !Array.isArray(deletes)) {
+      const nextDeletes = { ...deletes };
+      for (const [collection2, kind] of Object.entries(LAYOUT_DELETE_REF_KINDS)) {
+        const list4 = nextDeletes[collection2];
+        if (!Array.isArray(list4)) continue;
+        const nextList = [];
+        for (let i = 0; i < list4.length; i += 1) {
+          const raw = list4[i];
+          if (typeof raw !== "string") {
+            nextList.push(raw);
+            continue;
+          }
+          const rawText = raw.trim();
+          if (rawText.length === 0) {
+            nextList.push(raw);
+            continue;
+          }
+          if (kind === null) {
+            nextList.push(rawText);
+            continue;
+          }
+          const resolved = resolveRef(rawText, kind, scope, {
+            opId: where?.opId,
+            line: where?.line,
+            field: `spec.deletes.${collection2}[${i}]`
+          });
+          if (resolved.entry !== null) {
+            nextList.push(resolved.entry.id);
+            if (!seen.has(resolved.entry.id)) {
+              seen.add(resolved.entry.id);
+              dependencies.push(resolved.entry.id);
+            }
+            continue;
+          }
+          const isNewRef = rawText.startsWith(NEW_PREFIX);
+          for (const item of resolved.issues) {
+            if (!isNewRef && item.code === "REF_UNKNOWN") continue;
+            issues.push(item);
+          }
+          nextList.push(rawText);
+        }
+        nextDeletes[collection2] = nextList;
+      }
+      out["deletes"] = nextDeletes;
+    }
+    return {
+      ok: !issues.some((item) => item.severity === "error"),
+      spec: out,
+      issues,
+      dependencies
+    };
+  }
+  function collectNewAliases(ops) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const op of Array.isArray(ops) ? ops : []) {
+      for (const alias of newAliasesOf(op?.value)) {
+        if (!seen.has(alias)) {
+          seen.add(alias);
+          out.push(alias);
+        }
+      }
+    }
+    return out;
+  }
+
+  // src/atlas-story-cues.ts
+  var values = {
+    biome: "mountain wilderness ocean",
+    link: "trail sea_lane blocked",
+    form: "grid radial organic hillside",
+    setting: "modern traditional coastal enclosed open",
+    role: "station cafe archive newsroom office hospital museum park market inn pier warehouse lighthouse gate bridge stage academy workshop port_office venue summit pass forest camp ruins cave waterfall island reef harbor anchorage spring lake cape",
+    relative: "north south east west near opposite along on north_bank south_bank east_bank west_bank",
+    water: "river canal coast lake",
+    crossing: "bridge ferry tunnel",
+    access: "closed open"
+  };
+  var schema = {
+    biome: "value",
+    link: "from_ref to_ref value",
+    form: "value",
+    setting: "value",
+    role: "place_ref value",
+    relative: "place_ref other_ref value",
+    water: "value axis wet_side",
+    crossing: "place_ref other_ref value",
+    access: "place_ref value",
+    intent: "actor_ref to_ref",
+    cancel: "actor_ref to_ref",
+    via: "actor_ref from_ref via_ref to_ref"
+  };
+  var cueFields = [.../* @__PURE__ */ new Set(["scope_ref", "kind", ...Object.values(schema).flatMap((s) => s.split(" "))])];
+  function validCue(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    const d = data;
+    if (!Object.hasOwn(schema, d.kind)) return false;
+    const keys = ["scope_ref", "kind", ...schema[d.kind].split(" ")];
+    if ((d.kind === "water" || d.kind === "form" && d.value === "radial") && Object.hasOwn(d, "place_ref")) keys.push("place_ref");
+    if (keys.length !== Object.keys(d).length || !keys.every((k) => typeof d[k] === "string" && /^\S+$/.test(d[k]))) return false;
+    if (values[d.kind] && !values[d.kind].split(" ").includes(d.value)) return false;
+    if (d.kind === "water") {
+      if (!["east_west", "north_south", "mixed", "unknown"].includes(d.axis) || !["east", "west", "north", "south", "unknown"].includes(d.wet_side)) return false;
+      if (d.value !== "coast" && d.wet_side !== "unknown" || ["lake", "coast"].includes(d.value) && d.axis !== "unknown") return false;
+    }
+    return true;
+  }
+  function compileCue(op, ctx) {
+    const r = emptyCompileResult(), d = op.value.data;
+    function fail3(code, message) {
+      r.issues.push({ code, message, opId: op.opId, line: op.line, severity: "error", retryable: false, path: "$.data" });
+      return r;
+    }
+    if (ctx.phase !== "observe" || !validCue(d) || op.value.ref) return fail3("MAP_CUE_INVALID", "空间线索仅允许当前观察批次及已声明字段");
+    const source = ctx.sources.snapshot.find((s) => s.key === op.value.source);
+    if (!source?.text.trim() || !source.hash || source.key.startsWith("recent:") || (d.actor_ref || d.kind === "access") && source.kind !== "story") return fail3("MAP_CUE_SOURCE", "缺少当前来源或使用旧楼重放行动");
+    const cue = { ...d };
+    for (const k of Object.keys(d).filter((k2) => k2.endsWith("_ref"))) {
+      const resolved = resolveRef(d[k], k === "actor_ref" ? "character" : "location", ctx.scope, { opId: op.opId, line: op.line, field: k });
+      if (!resolved.entry) {
+        r.issues.push(...resolved.issues);
+        return r;
+      }
+      cue[k] = resolved.entry.id;
+    }
+    const refs = Object.entries(cue).filter(([k]) => k.endsWith("_ref") && k !== "actor_ref").map(([, v]) => v);
+    if (new Set(refs).size !== refs.length) return fail3("MAP_CUE_SELF", "关系两端不能相同");
+    r.effects = [{
+      type: "storyCue",
+      opId: op.opId,
+      cue,
+      key: source.key,
+      hash: source.hash,
+      publicStory: source.kind === "story" && source.key.startsWith("story:"),
+      basis: ctx.basisFor?.(op) ?? { sources: [] }
+    }];
+    return r;
+  }
+  function identity(c) {
+    const { kind, scope_ref, place_ref, actor_ref, other_ref, value } = c;
+    if (kind === "form" || kind === "biome") return JSON.stringify([scope_ref, "terrain"]);
+    if (kind === "link") return JSON.stringify([scope_ref, "link", ...[c.from_ref, c.to_ref].sort()]);
+    if (kind === "relative" && value === "on") return JSON.stringify([scope_ref, "on", place_ref]);
+    if (kind === "intent" || kind === "cancel") return JSON.stringify([scope_ref, actor_ref, "intent"]);
+    const subtype = kind === "setting" ? ["enclosed", "open"].includes(value) ? "boundary" : value : kind === "relative" ? ["east", "west"].includes(value) ? "x" : ["north", "south"].includes(value) ? "y" : value.endsWith("_bank") ? "bank" : value : "";
+    return JSON.stringify([scope_ref, kind, place_ref, actor_ref, kind === "relative" ? other_ref : null, subtype]);
+  }
+  function orderEdge(c) {
+    if (c.kind !== "relative" || !["north", "east", "south", "west"].includes(c.value)) return;
+    const axis = ["north", "south"].includes(c.value) ? "y" : "x";
+    const [a, b] = ["north", "west"].includes(c.value) ? [c.place_ref, c.other_ref] : [c.other_ref, c.place_ref];
+    return { axis, a, b };
+  }
+  function contradicts(state, c) {
+    const edge = orderEdge(c);
+    if (!edge) return false;
+    const graph = /* @__PURE__ */ new Map();
+    for (const { cue } of state.values()) {
+      const e = orderEdge(cue);
+      if (!e || e.axis !== edge.axis) continue;
+      if (!graph.has(e.a)) graph.set(e.a, []);
+      graph.get(e.a).push(e.b);
+    }
+    const seen = /* @__PURE__ */ new Set(), stack = [edge.b];
+    while (stack.length) {
+      const id2 = stack.pop();
+      if (id2 === edge.a) return true;
+      if (seen.has(id2)) continue;
+      seen.add(id2);
+      for (const next of graph.get(id2) ?? []) stack.push(next);
+    }
+    return false;
+  }
+  function records(frame) {
+    const list4 = frame?.atlasStoryCuesV1;
+    return Array.isArray(list4) ? list4.filter((r) => validCue(r?.cue)) : [];
+  }
+  function storyCueGroups(before, after, branch, turn, effects, issues, refreshScopes = []) {
+    const groups = [];
+    const batch = effects.filter((e) => e.type === "storyCue");
+    const index = /* @__PURE__ */ new Map();
+    for (const e of batch) {
+      const scope = e.cue.scope_ref;
+      if (!index.has(scope)) index.set(scope, []);
+      index.get(scope).push(e);
+    }
+    for (const scope of refreshScopes) if (!index.has(scope)) index.set(scope, []);
+    for (const [scope, items] of index) {
+      const container = after.selectOne("locations", branch, scope);
+      const maps = after.selectWhere("maps", { branch_id: branch, status: "active", container_location_id: scope }, 2);
+      const warn2 = (m, opId) => issues.push({ code: "MAP_CUE_PENDING", message: m, opId, severity: "warning", retryable: false, path: "$.map.cue" });
+      if (!container || !["city", "district", "region", "natural"].includes(String(container.kind)) || maps.length !== 1) {
+        warn2("缺少唯一的容器地图，未保存这批空间线索");
+        continue;
+      }
+      const row3 = maps[0], frame = row3.frame_json;
+      const state = new Map(records(frame).map((r) => [identity(r.cue), r]));
+      const accepted = [];
+      let cleared = false;
+      for (const [id2, { cue }] of state) {
+        if (!cue.actor_ref) continue;
+        const now = after.selectOne("characters", branch, cue.actor_ref);
+        if (!now || now.status !== "active" || cue.kind === "intent" && now.location_id === cue.to_ref || cue.kind === "via" && now.location_id !== cue.to_ref) {
+          state.delete(id2);
+          cleared = true;
+        }
+      }
+      for (const e of items) {
+        let member2 = function(id3) {
+          const seen = /* @__PURE__ */ new Set();
+          while (id3 && !seen.has(id3)) {
+            if (id3 === scope) return true;
+            seen.add(id3);
+            const l = after.selectOne("locations", branch, id3);
+            if (!l || l.status !== "active" || l.mobility === "mobile" || l.kind === "city") return false;
+            id3 = String(l.parent_location_id ?? "");
+          }
+          return false;
+        };
+        var member = member2;
+        const c = e.cue;
+        const regional = ["region", "natural"].includes(String(container.kind));
+        if (regional && c.kind === "form") {
+          warn2("城市街区形态应归属 city 或 district 范围", String(e.opId));
+          continue;
+        }
+        if (!regional && (c.kind === "biome" || c.kind === "link" || c.kind === "relative" && c.value === "on")) {
+          warn2("野外地貌应归属 region 或 natural 范围", String(e.opId));
+          continue;
+        }
+        const actor = c.actor_ref && after.selectOne("characters", branch, c.actor_ref);
+        if (Object.entries(c).some(([k, id3]) => k.endsWith("_ref") && k !== "actor_ref" && !member2(id3)) || c.actor_ref && !actor || c.kind === "via" && (!actor || actor.location_id !== c.to_ref || before.selectOne("characters", branch, c.actor_ref)?.location_id !== c.from_ref)) {
+          warn2("引用不在当前地图范围内，或途经记录和已提交位置不符", String(e.opId));
+          continue;
+        }
+        if (c.kind === "intent" && actor && actor.location_id === c.to_ref) continue;
+        if (String(e.opId).startsWith("sketch_") && contradicts(state, c)) {
+          warn2("简表方位与已知关系冲突，已跳过该行", String(e.opId));
+          continue;
+        }
+        const id2 = identity(c), prior = state.get(id2);
+        if (c.kind === "cancel") {
+          if (prior?.cue.to_ref !== c.to_ref) continue;
+          state.delete(id2);
+        } else {
+          if (prior && prior.hash === e.hash && JSON.stringify(prior.cue) === JSON.stringify(c)) continue;
+          state.set(id2, { cue: c, key: String(e.key), hash: String(e.hash), publicStory: e.publicStory === true });
+        }
+        accepted.push(e);
+      }
+      if (!accepted.length && !cleared) continue;
+      const rowId2 = String(row3.id), rowRev2 = Number(row3.row_rev), opIds = accepted.map((e) => String(e.opId));
+      if (!accepted.length) opIds.push("expire_cues_" + rowId2);
+      const basis = !accepted.length ? { kind: "simulation", sources: [], causes: [], reason: "人物移动后清除已到达的意向和过期路线", verification: "causal", certainty: "confirmed" } : { ...accepted[0].basis, sources: accepted.flatMap((e) => e.basis.sources) };
+      groups.push({
+        id: "grp_cues_" + turn + "_" + rowId2,
+        opIds,
+        dependsOn: [],
+        readSet: [{ table: "maps", rowId: rowId2, rowRev: rowRev2 }],
+        mutations: [{ table: "maps", rowId: rowId2, before: row3, after: {
+          ...row3,
+          row_rev: rowRev2 + 1,
+          updated_turn_id: turn,
+          frame_json: { ...frame, atlasStoryCuesV1: [...state.values()] }
+        }, sourceOpIds: opIds, basis }]
+      });
+    }
+    return groups;
+  }
+  function visibleCues(frame, scope, pov, visible) {
+    return records(frame).filter((r) => r.cue.scope_ref === scope && (!pov || r.publicStory === true && Object.entries(r.cue).every(([k, v]) => !k.endsWith("_ref") || visible(k === "actor_ref" ? "character" : "location", v)))).map((r) => ({ ...r.cue }));
+  }
+
   // src/atlas-sql-model-context.ts
   init_define_ATLAS_BUILD_INFO();
 
@@ -2302,6 +3344,7 @@
   }
   var ATLAS_SEMANTIC_OPS = [
     "location.upsert",
+    "map.cue",
     "character.upsert",
     "item.upsert",
     "item.transfer",
@@ -2325,6 +3368,7 @@
   var PHASE_ALLOWED_OPS = {
     observe: [
       "location.upsert",
+      "map.cue",
       "character.upsert",
       "item.upsert",
       "item.transfer",
@@ -2436,6 +3480,7 @@
     "{{allowedOperationHelp}}"
   ].join("\n");
   var MINIMUM_HELP = {
+    "map.cue": "仅限正文或设定有确切依据的空间增量。每行一个关系，source 必填当前完整来源键，无外层 ref。data 必填 scope_ref（所属城市、街区或自然区域地点引用）及 kind。先登记真实地点和 parent_ref，再用目录或同批 new: 引用。绝不编造路网、坐标与商家。",
     "location.upsert": '新建 name；修改 ref + 至少一个变更字段；kind=region/city/district/building/room/natural/vehicle/other；parent_ref=所属地点，mobility=fixed/mobile，anchor_ref=载具锚点；existence_quality=confirmed/inferred/hypothetical，正文明确事实用 confirmed，推断新增地点用 inferred，不能写 story（story 是来源名）；仅知道房间长宽（米）、不知道父图位置时，area={kind:"dimensions",widthM:12,heightM:8,quality:"confirmed",source:"story"}，按资料填写实际数值，不编造从(0,0)起的轮廓；已知范围坐标才用 area={kind:cells,cells:[{x,y}],quality:confirmed/estimated,source:manual/story/worldbook/estimate} 或 {kind:polygon,points:[{x,y}],quality,source}，坐标沿用所属地图尺度，不把米数直接当格数；有已提供 map_ref 才能给 position={x,y,precision:exact/approximate/layout}',
     "character.upsert": "正式新建必须 data.name + data.identity / data.importance / data.importance_reason 至少一个；identity 写有依据的身份，不能只写 role 或 description 代替；role=protagonist/companion/npc，importance=core/recurring/supporting（不用 primary）；候选只需 data.name（data.registration=watch）；修改已有对象用 ref；data.location_ref=已实际到达的现有地点引用，主角与同行人物分别更新落点，不能因原坐标已存在而省略已完成的移动",
     "item.upsert": "新建 name，可用 placement={holder_ref|container_ref|location_ref} 指定初始落点；修改 ref；既有物品换落点用 item.transfer",
@@ -2532,9 +3577,20 @@
       "地点、房间、建筑、街区、人物和物品的 id 只使用已提供的对应实体引用，不得编造 B1、B2 或 new: 引用。局部陈设和装饰可以使用局部 id。",
       "程序负责几何与比例尺。保留已确认尺寸、锁和稳定 ID；省略字段保持，删除只能显式写 spec.deletes。"
     ].join("\n") : FORMAT_SEGMENT.replace("{{allowedOperationHelp}}", allowedOperationHelp(allowedOps)).replace("{{allowedOperationExamples}}", examples.length ? examples.join("\n") : '{"op":"noop"}')];
+    if (input.phase === "observe" && allowedOps.includes("map.cue")) {
+      system[0] += "\n本次另允许 map.sketch 室外地图简表。简表中直接写当前正文原名，程序负责引用和来源。无需另发同一批地点的 location.upsert 和 map.cue。";
+    }
     if (input.userPresetSegment) system.push(input.userPresetSegment);
     const user = layoutOnly ? ["任务：为程序选定地图生成完整可绘制布局。", "只使用给定 map 引用、kind、尺寸和已登记实体。程序负责几何与比例尺，模型只给约束。", "沿用已保存约束的稳定 ID；删除只能显式写 spec.deletes。即使正文无变化，也必须完成本图布局。"] : [...PHASE_TASK[input.phase] ?? []];
     if (input.phase === "observe") {
+      if (allowedOps.includes("map.cue")) user.push(
+        "当前正文的室外地图优先用一行 map.sketch。每个范围一行，地点、人名原样复制，别抄示例。没有空间变化就省略。示例",
+        '{"op":"map.sketch","data":{"范围":"云岭山地","环境":"山地","地点":[["松林营地","营地"],["西隘","山口"]],"关系":[["西隘","北","松林营地"],["松林营地","小径","西隘"]],"主角":"小清","人物":[["小清","松林营地","西隘"]]}}',
+        "范围填当前区域或城镇名，环境选山地、野外、海洋、城市、街区。地点用[名称,类型]或只写名称。类型如山峰、山口、森林、湖泊、营地、遗迹、岛屿、港口、锚地、暗礁、客栈、公园。城市形态可选网格、老城、山城、放射，放射可填中心地点。不要凭时代编造路网。",
+        "关系每行[甲,东/南/西/北/附近/岛上,乙]表示甲在乙的该方位。区域另可写[甲,小径/航线/封闭,乙]，只记原文明示通路，按途经地点分段。人物可选[姓名,当前地点,计划目的地]，没有计划省略末项，计划和远望不代表到达。普通人物及物品更新继续用原操作，避免重复创建。简表不写坐标、来源编号或内部ID。",
+        "复杂城市水系、室内和世界书资料用原协议。同一地点不要重复两种写法。map.cue 带当前 source 和 scope_ref，kind=form 用 grid/radial/organic/hillside，kind=biome 用 mountain/wilderness/ocean，kind=link 用 trail/sea_lane/blocked 加 from_ref、to_ref。role 和 relative 指定 place_ref，relative 另加 other_ref 和 value。",
+        "water 指定 place_ref、value=river/canal/coast/lake、axis=east_west/north_south/unknown、wet_side=east/west/north/south/unknown。海岸和湖的轴向填 unknown，只有海岸写具体水侧。岸别用 relative 的 north_bank/south_bank/east_bank/west_bank。crossing 的 place_ref 为通道，other_ref 为水体，value=bridge/ferry/tunnel。封桥用 access 的 closed/open。已到达才写 via。"
+      );
       user.push(`现有对象短引用：${(input.entityRefs ?? []).join("、") || "（无）"}`);
       user.push(`相关世界书：${(input.lorebookSources ?? []).join("、") || "（无）"}`);
       user.push(`本轮用户行动：${input.userSource ?? ""}`);
@@ -2681,7 +3737,7 @@
     return refs.map((ref2) => {
       const table = CATALOG.find((entry) => entry[2] === ref2.kind)?.[0];
       const row3 = table ? tables.selectOne(table, branchId, ref2.id) : null;
-      let identity = null;
+      let identity2 = null;
       if (ref2.kind === "location" && row3) {
         let aliases = row3.aliases_json ?? [];
         if (typeof aliases === "string") {
@@ -2700,7 +3756,7 @@
           }
         }
         const dimensions2 = area && typeof area === "object" && !Array.isArray(area) && area.kind === "dimensions" ? area : void 0;
-        identity = {
+        identity2 = {
           kind: row3.kind,
           parent_ref: aliasOf(row3.parent_location_id),
           aliases,
@@ -2710,9 +3766,9 @@
           area: dimensions2
         };
       } else if (ref2.kind === "route" && row3) {
-        identity = { from_ref: aliasOf(row3.from_location_id), to_ref: aliasOf(row3.to_location_id), distance_m: row3.distance_m, map_ref: aliasOf(row3.map_id) };
+        identity2 = { from_ref: aliasOf(row3.from_location_id), to_ref: aliasOf(row3.to_location_id), distance_m: row3.distance_m, map_ref: aliasOf(row3.map_id) };
       }
-      return `${ref2.alias}=${String(row3?.name ?? row3?.title ?? ref2.kind)}（${ref2.kind}）${identity ? " " + JSON.stringify(identity) : ""}`;
+      return `${ref2.alias}=${String(row3?.name ?? row3?.title ?? ref2.kind)}（${ref2.kind}）${identity2 ? " " + JSON.stringify(identity2) : ""}`;
     });
   }
   function inDecisionScope(op, ctx, tables, branchId) {
@@ -2959,10 +4015,10 @@
       }
       const seen = /* @__PURE__ */ new Map();
       for (const key of ["shapes", "routes", "features"]) {
-        const list3 = shape[key];
-        if (!Array.isArray(list3)) continue;
-        for (let i = 0; i < list3.length; i++) {
-          const id2 = list3[i]?.id;
+        const list4 = shape[key];
+        if (!Array.isArray(list4)) continue;
+        for (let i = 0; i < list4.length; i++) {
+          const id2 = list4[i]?.id;
           if (typeof id2 !== "string" || !id2) continue;
           const path = "$.layout." + key + "[" + i + "].id";
           if (seen.has(id2)) issues.push(diagnostic("SCENE_ID_DUPLICATE", path, "概览局部 ID 必须唯一：" + id2 + " 已在 " + seen.get(id2) + " 使用"));
@@ -3053,7 +4109,7 @@
     };
     for (const p of placed.values()) for (const id2 of adj.get(p.id)) if (placed.has(id2) && !sharedRoomWall(p, placed.get(id2))) return { ok: false, code: "LOCK_CONFLICT" };
     if (ordered4.some((r) => r.w > bounds.w + EPS || r.h > bounds.h + EPS) || ordered4.reduce((n, r) => n + r.w * r.h, 0) > bounds.w * bounds.h + EPS) return { ok: false, code: "ROOM_CONNECTION_NO_SPACE" };
-    const values = (low, high, seeds) => {
+    const values2 = (low, high, seeds) => {
       const out = [...seeds, low, high, (low + high) / 2];
       for (let v = Math.ceil(low * 4) / 4; v <= high + EPS && out.length < 160; v += 0.25) out.push(v);
       return [...new Set(out.filter((v) => v >= low - EPS && v <= high + EPS).map((v) => Math.round(v * 1e7) / 1e7))];
@@ -3076,8 +4132,8 @@
       } else {
         const ys = [...placed.values()].flatMap((p) => [p.y, p.y + p.h - r.h]), xs = [...placed.values()].flatMap((p) => [p.x, p.x + p.w - r.w]);
         for (const p of neighbors) {
-          for (const y of values(p.y + OVERLAP - r.h, p.y + p.h - OVERLAP, [p.y, p.y + p.h - r.h, ...ys])) for (const x of [p.x + p.w, p.x - r.w]) out.push({ ...r, x, y });
-          for (const x of values(p.x + OVERLAP - r.w, p.x + p.w - OVERLAP, [p.x, p.x + p.w - r.w, ...xs])) for (const y of [p.y + p.h, p.y - r.h]) out.push({ ...r, x, y });
+          for (const y of values2(p.y + OVERLAP - r.h, p.y + p.h - OVERLAP, [p.y, p.y + p.h - r.h, ...ys])) for (const x of [p.x + p.w, p.x - r.w]) out.push({ ...r, x, y });
+          for (const x of values2(p.x + OVERLAP - r.w, p.x + p.w - OVERLAP, [p.x, p.x + p.w - r.w, ...xs])) for (const y of [p.y + p.h, p.y - r.h]) out.push({ ...r, x, y });
         }
       }
       const seen = /* @__PURE__ */ new Set();
@@ -3130,9 +4186,9 @@
   var pointInside = (r, p) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
   var polygon = (r) => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
   var issue = (id2, code) => ({ id: id2, code });
-  var ordered = (values) => [...values].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  function validIds(values) {
-    return Array.isArray(values) && values.every((v) => v && typeof v.id === "string" && v.id.length) && new Set(values.map((v) => v.id)).size === values.length;
+  var ordered = (values2) => [...values2].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  function validIds(values2) {
+    return Array.isArray(values2) && values2.every((v) => v && typeof v.id === "string" && v.id.length) && new Set(values2.map((v) => v.id)).size === values2.length;
   }
   function floor(spec, previous = null) {
     const problems = [];
@@ -3487,10 +4543,10 @@
   };
   var ordered2 = (a) => [...a].sort((a2, b) => a2.id.localeCompare(b.id, "en"));
   function scanAxis(start, end) {
-    const values = [];
-    for (let p = start; p <= end + EPS2; p += 0.25) values.push(p);
-    if (end >= start - EPS2 && (!values.length || end - values.at(-1) > EPS2)) values.push(end);
-    return values;
+    const values2 = [];
+    for (let p = start; p <= end + EPS2; p += 0.25) values2.push(p);
+    if (end >= start - EPS2 && (!values2.length || end - values2.at(-1) > EPS2)) values2.push(end);
+    return values2;
   }
   var FLOOR_OVERLAYS = /* @__PURE__ */ new Set(["light", "doorway"]);
   var verticalDoor = (d) => d.wall === "east" || d.wall === "west";
@@ -4110,7 +5166,7 @@
   var clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   var distance2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   var byId = (a, b) => String(a?.id).localeCompare(String(b?.id), "en");
-  var ordered3 = (list3) => [...list3].sort(byId);
+  var ordered3 = (list4) => [...list4].sort(byId);
   function hashOf(text13) {
     let n = 2166136261;
     const s = String(text13);
@@ -4191,13 +5247,13 @@
     for (const f of previous?.features ?? []) out.push(...f.path ?? [], ...f.polygon ?? []);
     return out.filter((p) => finite(p?.x) && finite(p?.y));
   }
-  function confirmedSpots(zones, links) {
+  function confirmedSpots(zones, links2) {
     const out = [];
     for (const z of zones) {
       if (finite(z?.locked?.x) && finite(z.locked.y)) out.push(z.locked);
       for (const p of z?.lockedPolygon ?? []) if (finite(p?.x) && finite(p?.y)) out.push(p);
     }
-    for (const l of links) for (const p of l?.locked?.path ?? []) if (finite(p?.x) && finite(p?.y)) out.push(p);
+    for (const l of links2) for (const p of l?.locked?.path ?? []) if (finite(p?.x) && finite(p?.y)) out.push(p);
     return out;
   }
   function scaleLayout(layout, k) {
@@ -4692,11 +5748,11 @@
   }
   var same = (a, b) => stable(normalizeScope(a)) === stable(normalizeScope(b));
   function collection(s, key, kind, normalize2, previousById = null) {
-    const values = s.input[key] ?? [];
-    if (!Array.isArray(values)) throw new Error("COLLECTION_INVALID:" + key);
+    const values2 = s.input[key] ?? [];
+    if (!Array.isArray(values2)) throw new Error("COLLECTION_INVALID:" + key);
     const seen = /* @__PURE__ */ new Set(), out = [];
-    for (let n = 0; n < values.length; n++) {
-      const raw = values[n], path = "$." + key + "[" + n + "]";
+    for (let n = 0; n < values2.length; n++) {
+      const raw = values2[n], path = "$." + key + "[" + n + "]";
       if (!plain(raw) || typeof raw.id !== "string" || !raw.id || raw.id.length > 160 || seen.has(raw.id)) {
         s.issues.push(diagnostic("ENTITY_ID_INVALID", path, "缺少标识或标识重复"));
         continue;
@@ -5458,7 +6514,7 @@
     const scene = { kind: SCENE_KIND, version: SCENE_VERSION, generator: "sql-view-adapter/1", mapId, branchId: scope.branchId, sourceRevision: scope.revision, units: mpp ? "meters" : "cells", metersPerCell: mpp, metricQuality: raw.scaleQuality ?? "uncalibrated", layout: { id: mapId, name: raw.name, kind: "overview", bounds, surface: typeof raw.surface === "string" ? raw.surface : "mixed", pins, shapes: pins.filter((p) => p.polygon).map((p) => ({ id: p.id, polygon: p.polygon, name: p.name })), routes, features: [] } };
     return { ok: true, status: "ready", scene, coarseList: (raw.coarseList ?? []).filter((p) => scope.viewMode === "author" || p.hidden !== true).map(clone), issues };
   }
-  function filterSceneForView(scene, { scope, visibleLocations = [], visibleCharacters = [], visibleItems = [], names = {} } = {}) {
+  function filterSceneForView(scene, { scope, visibleLocations = [], visibleCharacters = [], visibleItems = [], names: names2 = {} } = {}) {
     if (checkSceneDocument(scene).length) return failure("SCENE_INVALID", "$", "不能展示损坏的几何文档");
     if (scene.branchId !== scope?.branchId) return failure("SCENE_SCOPE_MISMATCH", "$.branchId", "场景分支不一致");
     let d = clone(scene);
@@ -5472,7 +6528,7 @@
     }
     const s = d.layout;
     const allowed = (id2, type) => author || (type === "person" ? C : type === "item" ? I : L).has(id2);
-    const name = (p) => ({ ...p, name: names[p.id] ?? p.name ?? "" });
+    const name = (p) => ({ ...p, name: names2[p.id] ?? p.name ?? "" });
     if (s.kind === "floor") {
       s.rooms = s.rooms.filter((r) => allowed(r.id, "location")).map(name);
       const rooms = new Set(s.rooms.map((r) => r.id));
@@ -5696,9 +6752,9 @@
   function readSpaceCanonical(raw, locationId) {
     if (!locationId || !plain(raw) || raw.version !== 1 || raw.locationId !== locationId) return null;
     const size = plain(raw.size) && finite(raw.size.widthM) && finite(raw.size.heightM) && raw.size.widthM > 0 && raw.size.heightM > 0 ? { widthM: raw.size.widthM, heightM: raw.size.heightM, quality: raw.size.quality === "confirmed" ? "confirmed" : "estimated", locked: raw.size.locked === true, basis: plain(raw.size.basis) ? raw.size.basis : null } : null;
-    const list3 = Array.isArray(raw.furnishing) ? raw.furnishing : [];
+    const list4 = Array.isArray(raw.furnishing) ? raw.furnishing : [];
     const furnishing = [];
-    for (const entry of list3) {
+    for (const entry of list4) {
       if (!plain(entry) || typeof entry.localId !== "string" || !entry.localId || typeof entry.type !== "string" || !entry.type) continue;
       if (!finite(entry.widthM) || !finite(entry.heightM) || entry.widthM <= 0 || entry.heightM <= 0) continue;
       furnishing.push({
@@ -5930,8 +6986,8 @@
       if (spaceSize && plain(spaceSize.resolution)) ctx.spaceSize = { widthM: spaceSize.resolution.widthM, heightM: spaceSize.resolution.heightM, source: spaceSize.resolution.source, quality: spaceSize.resolution.quality, locked: spaceSize.canonical?.size?.locked };
       if (request.kind === "floor") {
         ctx.childCanonical = Object.fromEntries(maps.filter((m) => m.branch_id === scope.branchId && m.status === "active" && locations.some((l) => l.id === m.container_location_id && l.map_id === mapRow.id)).flatMap((m) => {
-          const frame = typeof m.frame_json === "string" ? JSON.parse(m.frame_json) : m.frame_json, record3 = frame?.[FRAME_SPACE_CANONICAL_KEY];
-          return record3?.version === 1 && record3.locationId === m.container_location_id && Array.isArray(record3.furnishing) ? [[record3.locationId, record3]] : autoPlan ? [[String(m.container_location_id), { furnishing: [] }]] : [];
+          const frame = typeof m.frame_json === "string" ? JSON.parse(m.frame_json) : m.frame_json, record4 = frame?.[FRAME_SPACE_CANONICAL_KEY];
+          return record4?.version === 1 && record4.locationId === m.container_location_id && Array.isArray(record4.furnishing) ? [[record4.locationId, record4]] : autoPlan ? [[String(m.container_location_id), { furnishing: [] }]] : [];
         }));
         ctx.itemsById = Object.fromEntries((items ?? []).filter((i) => i.branch_id === scope.branchId && i.status === "active" && !i.holder_character_id && !i.container_item_id).map((i) => [i.id, i]));
         if (autoPlan) {
@@ -6614,11 +7670,11 @@
   function col(name, nullable = true) {
     return { name, nullable };
   }
-  function cols(...names) {
-    return names.map((n) => col(n));
+  function cols(...names2) {
+    return names2.map((n) => col(n));
   }
-  function notNull(...names) {
-    return names.map((n) => ({ name: n, nullable: false }));
+  function notNull(...names2) {
+    return names2.map((n) => ({ name: n, nullable: false }));
   }
   var ATLAS_TABLE_COLUMNS = {
     maps: [
@@ -7471,8 +8527,8 @@ END`;
   }
   function installSchemaSafe(db) {
     const tables = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-    const names = new Set((tables[0]?.values ?? []).map((row3) => String(row3[0])));
-    const existing = names.size;
+    const names2 = new Set((tables[0]?.values ?? []).map((row3) => String(row3[0])));
+    const existing = names2.size;
     const version = currentSchemaVersion(db);
     if (version > ATLAS_SCHEMA_VERSION) {
       throw new Error(
@@ -7480,10 +8536,10 @@ END`;
       );
     }
     const expectedCount = expectedTableCount(version);
-    if (existing > 0 && names.size !== expectedCount) {
+    if (existing > 0 && names2.size !== expectedCount) {
       const expected = new Set(Object.keys(ATLAS_TABLE_COLUMNS));
-      const unexpected = [...names].filter((n) => !expected.has(n));
-      const missing = [...expected].filter((n) => !names.has(n));
+      const unexpected = [...names2].filter((n) => !expected.has(n));
+      const missing = [...expected].filter((n) => !names2.has(n));
       throw new Error(
         `DB_SCHEMA_INVALID: 用户表不是预期的 ${expectedCount} 张（schema${version}；多 ${unexpected.length}，少 ${missing.length}）：多 ${unexpected.join(",")}；少 ${missing.join(",")}`
       );
@@ -7543,22 +8599,22 @@ END`;
     }
     const spec = ATLAS_TABLE_COLUMNS[table];
     const issues = [];
-    const values = [];
+    const values2 = [];
     for (const column of spec) {
       const present = Object.prototype.hasOwnProperty.call(row3, column.name);
       const value = present ? row3[column.name] : null;
       if (!column.nullable && (value === null || value === void 0)) {
         issues.push({ code: "CODEC_REQUIRED_NULL", path: `${table}.${column.name}`, message: `列 ${column.name} 不允许 NULL` });
-        values.push(null);
+        values2.push(null);
         continue;
       }
       const normalized = normalizeValue(table, column.name, value);
       if (!normalized.ok) {
         issues.push(normalized.issue);
-        values.push(null);
+        values2.push(null);
         continue;
       }
-      values.push(normalized.value);
+      values2.push(normalized.value);
     }
     if (options.requireAll) {
       for (const key of Object.keys(row3)) {
@@ -7568,7 +8624,7 @@ END`;
       }
     }
     if (issues.length) return { ok: false, issues };
-    return { ok: true, columns: tableColumnNames(table), values, row: row3 };
+    return { ok: true, columns: tableColumnNames(table), values: values2, row: row3 };
   }
   function buildInsertSql(table, columns) {
     const placeholders = columns.map(() => "?").join(", ");
@@ -7598,7 +8654,7 @@ END`;
     const allowed = new Set(tableColumnNames(table));
     const issues = [];
     const columns = [];
-    const values = [];
+    const values2 = [];
     for (const [key, value] of Object.entries(row3)) {
       if (!allowed.has(key)) {
         issues.push({ code: "CODEC_UNKNOWN_COLUMN", path: `${table}.${key}`, message: `表 ${table} 没有列 ${key}` });
@@ -7610,10 +8666,10 @@ END`;
         continue;
       }
       columns.push(key);
-      values.push(normalized.value);
+      values2.push(normalized.value);
     }
     if (issues.length) return { ok: false, issues };
-    return { ok: true, columns, values, row: row3 };
+    return { ok: true, columns, values: values2, row: row3 };
   }
   function decodeRow(table, row3, options = {}) {
     if (!isKnownTable(table)) {
@@ -7917,11 +8973,11 @@ END`;
             clauses.push(`${key} = ?`);
             params.push(typeof value === "boolean" ? value ? 1 : 0 : value);
           } else if (Array.isArray(value)) {
-            const values = value.filter((v) => v === null || typeof v === "number" || typeof v === "string" || typeof v === "boolean").map((v) => typeof v === "boolean" ? v ? 1 : 0 : v);
-            if (!values.length) clauses.push("0");
+            const values2 = value.filter((v) => v === null || typeof v === "number" || typeof v === "string" || typeof v === "boolean").map((v) => typeof v === "boolean" ? v ? 1 : 0 : v);
+            if (!values2.length) clauses.push("0");
             else {
-              clauses.push(`${key} IN (${values.map(() => "?").join(",")})`);
-              params.push(...values);
+              clauses.push(`${key} IN (${values2.map(() => "?").join(",")})`);
+              params.push(...values2);
             }
           }
         }
@@ -8047,838 +9103,6 @@ END`;
 
   // src/atlas-spatial-request.ts
   init_define_ATLAS_BUILD_INFO();
-
-  // src/atlas-ops-compile-types.ts
-  init_define_ATLAS_BUILD_INFO();
-  function emptyCompileResult() {
-    return { mutations: [], readSet: [], dependencies: [], issues: [] };
-  }
-  function mergeCompileResults(results) {
-    const merged = { mutations: [], readSet: [], dependencies: [], issues: [] };
-    const readMap = /* @__PURE__ */ new Map();
-    for (const r of results) {
-      merged.mutations.push(...r.mutations);
-      merged.issues.push(...r.issues);
-      for (const dep of r.dependencies) if (!merged.dependencies.includes(dep)) merged.dependencies.push(dep);
-      for (const read of r.readSet) {
-        const key = `${read.table}\0${read.rowId}`;
-        const existing = readMap.get(key);
-        if (!existing || read.rowRev > existing.rowRev) readMap.set(key, read);
-      }
-      if (r.entityKeyWrites?.length) merged.entityKeyWrites = [...merged.entityKeyWrites ?? [], ...r.entityKeyWrites];
-      if (r.declaredRefs?.length) merged.declaredRefs = [...merged.declaredRefs ?? [], ...r.declaredRefs];
-      if (r.operationKeys?.length) merged.operationKeys = [...merged.operationKeys ?? [], ...r.operationKeys];
-      if (r.effects?.length) merged.effects = [...merged.effects ?? [], ...r.effects];
-    }
-    merged.readSet = [...readMap.values()];
-    return merged;
-  }
-
-  // src/atlas-ops-refs.ts
-  init_define_ATLAS_BUILD_INFO();
-  function refKindPrefix(kind) {
-    switch (kind) {
-      case "location":
-        return "loc";
-      case "character":
-        return "chr";
-      case "item":
-        return "itm";
-      case "faction":
-        return "fac";
-      case "map":
-        return "map";
-      case "route":
-        return "rte";
-      case "action":
-        return "act";
-      case "journey":
-        return "jrn";
-      case "event":
-        return "evt";
-      case "information":
-        return "inf";
-      case "knowledge":
-        return "kno";
-      case "channel":
-        return "chn";
-      case "relation":
-        return "rel";
-      case "rumor_front":
-        return "rfr";
-      case "opportunity":
-        return "opp";
-      case "mention":
-        return "mnt";
-      default:
-        return "ref";
-    }
-  }
-  var SHA256_K = new Uint32Array([
-    1116352408,
-    1899447441,
-    3049323471,
-    3921009573,
-    961987163,
-    1508970993,
-    2453635748,
-    2870763221,
-    3624381080,
-    310598401,
-    607225278,
-    1426881987,
-    1925078388,
-    2162078206,
-    2614888103,
-    3248222580,
-    3835390401,
-    4022224774,
-    264347078,
-    604807628,
-    770255983,
-    1249150122,
-    1555081692,
-    1996064986,
-    2554220882,
-    2821834349,
-    2952996808,
-    3210313671,
-    3336571891,
-    3584528711,
-    113926993,
-    338241895,
-    666307205,
-    773529912,
-    1294757372,
-    1396182291,
-    1695183700,
-    1986661051,
-    2177026350,
-    2456956037,
-    2730485921,
-    2820302411,
-    3259730800,
-    3345764771,
-    3516065817,
-    3600352804,
-    4094571909,
-    275423344,
-    430227734,
-    506948616,
-    659060556,
-    883997877,
-    958139571,
-    1322822218,
-    1537002063,
-    1747873779,
-    1955562222,
-    2024104815,
-    2227730452,
-    2361852424,
-    2428436474,
-    2756734187,
-    3204031479,
-    3329325298
-  ]);
-  function rotr32(value, bits) {
-    return (value >>> bits | value << 32 - bits) >>> 0;
-  }
-  function sha256Hex(text13) {
-    const message = new TextEncoder().encode(text13);
-    const paddedLength = (message.length + 8 >> 6) + 1 << 6;
-    const buffer = new Uint8Array(paddedLength);
-    buffer.set(message);
-    buffer[message.length] = 128;
-    const bitLength = message.length * 8;
-    const view = new DataView(buffer.buffer);
-    view.setUint32(paddedLength - 8, Math.floor(bitLength / 4294967296));
-    view.setUint32(paddedLength - 4, bitLength >>> 0);
-    const state = new Uint32Array([
-      1779033703,
-      3144134277,
-      1013904242,
-      2773480762,
-      1359893119,
-      2600822924,
-      528734635,
-      1541459225
-    ]);
-    const w = new Uint32Array(64);
-    for (let offset = 0; offset < paddedLength; offset += 64) {
-      for (let i = 0; i < 16; i += 1) w[i] = view.getUint32(offset + i * 4);
-      for (let i = 16; i < 64; i += 1) {
-        const x = w[i - 15];
-        const y = w[i - 2];
-        const s0 = rotr32(x, 7) ^ rotr32(x, 18) ^ x >>> 3;
-        const s1 = rotr32(y, 17) ^ rotr32(y, 19) ^ y >>> 10;
-        w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
-      }
-      let a = state[0];
-      let b = state[1];
-      let c = state[2];
-      let d = state[3];
-      let e = state[4];
-      let f = state[5];
-      let g = state[6];
-      let h = state[7];
-      for (let i = 0; i < 64; i += 1) {
-        const s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
-        const ch = e & f ^ ~e & g;
-        const temp1 = h + s1 + ch + SHA256_K[i] + w[i] >>> 0;
-        const s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
-        const maj = a & b ^ a & c ^ b & c;
-        const temp2 = s0 + maj >>> 0;
-        h = g;
-        g = f;
-        f = e;
-        e = d + temp1 >>> 0;
-        d = c;
-        c = b;
-        b = a;
-        a = temp1 + temp2 >>> 0;
-      }
-      state[0] = state[0] + a >>> 0;
-      state[1] = state[1] + b >>> 0;
-      state[2] = state[2] + c >>> 0;
-      state[3] = state[3] + d >>> 0;
-      state[4] = state[4] + e >>> 0;
-      state[5] = state[5] + f >>> 0;
-      state[6] = state[6] + g >>> 0;
-      state[7] = state[7] + h >>> 0;
-    }
-    let hex = "";
-    for (let i = 0; i < 8; i += 1) hex += state[i].toString(16).padStart(8, "0");
-    return hex;
-  }
-  var NEW_PREFIX = "new:";
-  function newAliasOf(value) {
-    if (typeof value !== "string") return null;
-    const trimmed = value.trim();
-    if (!trimmed.startsWith(NEW_PREFIX)) return null;
-    const alias = trimmed.slice(NEW_PREFIX.length).trim();
-    return alias.length > 0 ? alias : null;
-  }
-  function defaultMakeId(anchor, alias, opId, kind) {
-    const digest = sha256Hex([anchor.chatUid, anchor.branchId, anchor.variantKey, alias, opId].join("\0"));
-    return `${refKindPrefix(kind)}_${digest.slice(0, 24)}`;
-  }
-  var REFERENCE_FIELD_KINDS = {
-    ref: null,
-    parent_ref: null,
-    location_ref: "location",
-    target_location_ref: "location",
-    anchor_ref: "location",
-    headquarters_ref: "location",
-    destination_ref: "location",
-    spread_at_ref: "location",
-    place_ref: "location",
-    origin_ref: "location",
-    via_refs: "location",
-    from_ref: "location",
-    to_ref: "location",
-    map_ref: "map",
-    item_ref: "item",
-    container_ref: "item",
-    event_ref: "event",
-    target_event_ref: "event",
-    wait_for_event_ref: "event",
-    information_ref: "information",
-    channel_ref: "channel",
-    opportunity_ref: "opportunity",
-    action_ref: "action",
-    requires_action_ref: "action",
-    route_ref: "route",
-    // 下面这些在字段表里是「实体」而不是某一种实体；RefKind 没有 entity，
-    // 因此默认按人物（最常见），具体类型由操作名或第二遍的类型检查兜住。
-    holder_ref: "character",
-    sender_ref: "character",
-    originator_ref: "character",
-    actor_ref: "character",
-    recipient_ref: "character",
-    subject_ref: "character",
-    object_ref: "character",
-    entity_ref: "character",
-    entity_id: "character",
-    owner_ref: "character",
-    target_ref: "character",
-    other_ref: "character",
-    participants: "character"
-  };
-  var REFERENCE_FIELDS = new Set(Object.keys(REFERENCE_FIELD_KINDS));
-  var OP_REF_KINDS = {
-    "location.upsert": "location",
-    "character.upsert": "character",
-    "item.upsert": "item",
-    "item.transfer": "item",
-    "faction.upsert": "faction",
-    "relation.upsert": "relation",
-    "plan.propose": "action",
-    "plan.revise": "action",
-    "event.propose": "event",
-    "information.propose": "information",
-    "attention.propose": "knowledge",
-    "channel.upsert": "channel",
-    "map.estimate": "map",
-    "map.layout.request": "map",
-    "route.propose": "route"
-  };
-  var EXISTING_TARGET_OPS = /* @__PURE__ */ new Set(["item.transfer", "plan.revise", "map.estimate", "map.layout.request"]);
-  function kindFromOp(op) {
-    const table = OP_REF_KINDS;
-    return table[op] ?? null;
-  }
-  var MAX_SCAN_DEPTH = 12;
-  function scanNewRefs(data, visit) {
-    const walk = (node, field, depth) => {
-      if (depth > MAX_SCAN_DEPTH) return;
-      if (typeof node === "string") {
-        const alias = newAliasOf(node);
-        if (alias !== null && REFERENCE_FIELDS.has(field)) {
-          visit({ alias, field, kind: REFERENCE_FIELD_KINDS[field] ?? null });
-        }
-        return;
-      }
-      if (Array.isArray(node)) {
-        for (const item of node) walk(item, field, depth + 1);
-        return;
-      }
-      if (node !== null && typeof node === "object") {
-        for (const [key, value] of Object.entries(node)) walk(value, key, depth + 1);
-      }
-    };
-    if (data !== null && typeof data === "object") {
-      for (const [key, value] of Object.entries(data)) walk(value, key, 1);
-    }
-  }
-  var LAYOUT_SPEC_REF_FIELDS = {
-    rooms: { id: "location" },
-    contents: { roomId: "location" },
-    actors: { id: "character", roomId: "location" },
-    items: { id: "item" },
-    districts: { id: "location" },
-    buildings: { id: "location", districtId: "location", near: "location" },
-    // M4-02：概览集合（02 §10 / 契约 OverviewSpec）。
-    // zones.id 与 zones.near 是**地点**引用（命名河流作为已登记自然地点参与互动）；
-    // links.id 是**路线**引用（不得凭空造路）；features.zoneId 是地点引用，
-    // 而 features.id 是**本图局部视觉 ID**（不进 entity_keys，见 LAYOUT_LOCAL_COLLECTIONS）。
-    zones: { id: "location", near: "location" },
-    links: { id: "route" },
-    features: { zoneId: "location" }
-  };
-  var LAYOUT_LOCAL_COLLECTION = "contents";
-  var LAYOUT_SPEC_SCALAR_REF_FIELDS = {
-    corridorLocationRef: "location"
-  };
-  function scalarRefPath(field) {
-    return `spec.${field}`;
-  }
-  var LAYOUT_LOCAL_COLLECTIONS = {
-    contents: ["id"],
-    features: ["id"]
-  };
-  var LAYOUT_LOCAL_FIELDS = {
-    actors: ["near"],
-    items: ["on"]
-  };
-  var LAYOUT_DELETE_REF_KINDS = {
-    zones: "location",
-    links: "route",
-    rooms: "location",
-    districts: "location",
-    buildings: "location",
-    actors: "character",
-    items: "item",
-    contents: null,
-    features: null
-  };
-  function scanLayoutSpecRefs(spec, visit) {
-    if (spec === null || typeof spec !== "object") return;
-    const root = spec;
-    for (const [field, kind] of Object.entries(LAYOUT_SPEC_SCALAR_REF_FIELDS)) {
-      const alias = newAliasOf(root[field]);
-      if (alias === null) continue;
-      visit({ alias, path: scalarRefPath(field), kind, local: false });
-    }
-    for (const [collection2, fields] of Object.entries(LAYOUT_SPEC_REF_FIELDS)) {
-      const rows4 = root[collection2];
-      if (!Array.isArray(rows4)) continue;
-      for (let i = 0; i < rows4.length; i += 1) {
-        const row3 = rows4[i];
-        if (row3 === null || typeof row3 !== "object") continue;
-        const record3 = row3;
-        for (const [field, kind] of Object.entries(fields)) {
-          const alias = newAliasOf(record3[field]);
-          if (alias === null) continue;
-          visit({ alias, path: `spec.${collection2}[${i}].${field}`, kind, local: false });
-        }
-        for (const field of LAYOUT_LOCAL_FIELDS[collection2] ?? []) {
-          const alias = newAliasOf(record3[field]);
-          if (alias === null) continue;
-          visit({ alias, path: `spec.${collection2}[${i}].${field}`, kind: null, local: true });
-        }
-      }
-    }
-  }
-  function newAliasesOf(value) {
-    const out = [];
-    const seen = /* @__PURE__ */ new Set();
-    const push = (alias) => {
-      if (alias !== null && !seen.has(alias)) {
-        seen.add(alias);
-        out.push(alias);
-      }
-    };
-    if (value && typeof value === "object") {
-      push(newAliasOf(value.ref));
-      scanNewRefs(value.data, (hit) => push(hit.alias));
-      if (value.op === "map.layout.request") {
-        scanLayoutSpecRefs(
-          value.data?.["spec"],
-          (hit) => push(hit.alias)
-        );
-      }
-    }
-    return out;
-  }
-  function makeIssue(code, path, message, severity, retryable, where) {
-    const issue28 = { code, path, message, severity, retryable };
-    if (where && where.line !== void 0) issue28.line = where.line;
-    if (where && where.opId !== void 0) issue28.opId = where.opId;
-    if (where && where.groupId !== void 0) issue28.groupId = where.groupId;
-    if (where && where.dependencyId !== void 0) issue28.dependencyId = where.dependencyId;
-    return issue28;
-  }
-  function refPath(field) {
-    if (!field) return "$.ref";
-    return field.startsWith("$.") ? field : `$.data.${field}`;
-  }
-  function normalizeEntry(entry) {
-    const alias = typeof entry.alias === "string" ? entry.alias.trim() : "";
-    const bare = alias.startsWith(NEW_PREFIX) ? alias.slice(NEW_PREFIX.length).trim() : alias;
-    return {
-      alias: bare,
-      id: typeof entry.id === "string" ? entry.id : String(entry.id),
-      kind: entry.kind,
-      rowRev: typeof entry.rowRev === "number" ? entry.rowRev : null,
-      declaredByOpId: typeof entry.declaredByOpId === "string" ? entry.declaredByOpId : null
-    };
-  }
-  function createRefScope(seed = []) {
-    const byAlias = /* @__PURE__ */ new Map();
-    const byId9 = /* @__PURE__ */ new Map();
-    const ambiguousAliases = /* @__PURE__ */ new Set();
-    const order = [];
-    const orderKeys = /* @__PURE__ */ new Set();
-    const remember = (entry) => {
-      if (entry.alias.length === 0) return;
-      const key = `${entry.alias}\0${entry.id}`;
-      if (orderKeys.has(key)) return;
-      orderKeys.add(key);
-      order.push(entry);
-    };
-    const fillMissing = (target2, incoming) => {
-      if (target2.rowRev === null && incoming.rowRev !== null) target2.rowRev = incoming.rowRev;
-      if (target2.declaredByOpId === null && incoming.declaredByOpId !== null) {
-        target2.declaredByOpId = incoming.declaredByOpId;
-      }
-    };
-    const register = (raw) => {
-      const entry = normalizeEntry(raw);
-      if (entry.alias.length === 0 && entry.id.length === 0) return;
-      let canonical = entry;
-      if (entry.alias.length > 0) {
-        const existing = byAlias.get(entry.alias);
-        if (!existing) {
-          byAlias.set(entry.alias, entry);
-        } else if (existing.id !== entry.id) {
-          ambiguousAliases.add(entry.alias);
-        } else {
-          fillMissing(existing, entry);
-          canonical = existing;
-        }
-      }
-      if (entry.id.length > 0) {
-        const existingById = byId9.get(entry.id);
-        if (!existingById) byId9.set(entry.id, entry);
-        else fillMissing(existingById, entry);
-      }
-      remember(canonical);
-    };
-    for (const entry of seed) register(entry);
-    return {
-      get(alias) {
-        const raw = typeof alias === "string" ? alias.trim() : "";
-        if (raw.length === 0) return null;
-        if (!ambiguousAliases.has(raw)) {
-          const direct = byAlias.get(raw);
-          if (direct) return direct;
-        }
-        if (raw.startsWith(NEW_PREFIX)) {
-          const bare = raw.slice(NEW_PREFIX.length).trim();
-          if (bare.length > 0 && !ambiguousAliases.has(bare)) {
-            const declared = byAlias.get(bare);
-            if (declared) return declared;
-          }
-        }
-        return byId9.get(raw) ?? null;
-      },
-      all() {
-        return [...order];
-      },
-      declare(entry) {
-        register(entry);
-      },
-      byId(id2) {
-        const raw = typeof id2 === "string" ? id2.trim() : "";
-        if (raw.length === 0) return null;
-        return byId9.get(raw) ?? null;
-      }
-    };
-  }
-  function declareRefs(ops, ctx) {
-    const issues = [];
-    const aliasById = /* @__PURE__ */ new Map();
-    const declared = [];
-    const list3 = Array.isArray(ops) ? ops : [];
-    const seedScope = createRefScope(ctx.seed ?? []);
-    const makeId = ctx.makeId ?? ((kind, opId, alias) => defaultMakeId(ctx.anchor, alias, opId, kind));
-    const hints = /* @__PURE__ */ new Map();
-    for (const op of list3) {
-      scanNewRefs(op?.value?.data, (hit) => {
-        if (hit.kind !== null && !hints.has(hit.alias)) hints.set(hit.alias, hit.kind);
-      });
-      if (op?.value?.op === "map.layout.request") {
-        scanLayoutSpecRefs(op?.value?.data?.["spec"], (hit) => {
-          if (hit.kind !== null && !hit.local && !hints.has(hit.alias)) hints.set(hit.alias, hit.kind);
-        });
-      }
-    }
-    const firstDeclaration = /* @__PURE__ */ new Map();
-    for (const op of list3) {
-      const value = op?.value;
-      const refRaw = typeof value?.ref === "string" ? value.ref.trim() : "";
-      const alias = newAliasOf(refRaw);
-      if (alias !== null && EXISTING_TARGET_OPS.has(String(value?.op))) continue;
-      if (alias === null) {
-        if (refRaw.length > 0) {
-          const seeded = seedScope.get(refRaw);
-          aliasById.set(refRaw, seeded ? seeded.id : refRaw);
-        }
-        continue;
-      }
-      const previous = firstDeclaration.get(alias);
-      if (previous) {
-        issues.push(
-          makeIssue(
-            "REF_AMBIGUOUS",
-            "$.ref",
-            `new:${alias} 在本批被重复声明：op ${previous.opId}（第 ${previous.line} 行）与 op ${op.opId}（第 ${op.line} 行）。不静默保留第一个，必须由模型消歧或分别使用新别名。`,
-            "error",
-            true,
-            { line: op.line, opId: op.opId }
-          )
-        );
-        continue;
-      }
-      firstDeclaration.set(alias, { opId: op.opId, line: op.line });
-      const opName = typeof value?.op === "string" ? value.op : "";
-      const kind = kindFromOp(opName) ?? hints.get(alias) ?? "mention";
-      const rawId = makeId(kind, op.opId, alias);
-      const id2 = typeof rawId === "string" && rawId.trim().length > 0 ? rawId.trim() : defaultMakeId(ctx.anchor, alias, op.opId, kind);
-      const entry = { alias, id: id2, kind, rowRev: null, declaredByOpId: op.opId };
-      declared.push(entry);
-      aliasById.set(alias, id2);
-    }
-    return { declared, aliasById, issues };
-  }
-  function expectedLabel(expectedKind) {
-    if (expectedKind === null) return "任意类型";
-    return Array.isArray(expectedKind) ? expectedKind.join("/") : expectedKind;
-  }
-  function kindAllowed(kind, expectedKind) {
-    if (expectedKind === null) return true;
-    return Array.isArray(expectedKind) ? expectedKind.includes(kind) : expectedKind === kind;
-  }
-  function checkKind(entry, raw, expectedKind, where) {
-    if (kindAllowed(entry.kind, expectedKind)) return { entry, issues: [] };
-    const opNote = where?.opId ? `（来源 op ${where.opId}）` : "";
-    return {
-      entry: null,
-      issues: [
-        makeIssue(
-          "REF_TYPE_MISMATCH",
-          refPath(where?.field),
-          `引用「${raw}」指向 ${entry.kind}（ID ${entry.id}），此处需要 ${expectedLabel(expectedKind)}${opNote}。`,
-          "error",
-          true,
-          { line: where?.line, opId: where?.opId }
-        )
-      ]
-    };
-  }
-  function resolveRef(ref2, expectedKind, scope, where) {
-    const raw = typeof ref2 === "string" ? ref2.trim() : "";
-    if (raw.length === 0) {
-      return {
-        entry: null,
-        issues: [
-          makeIssue(
-            "REF_UNKNOWN",
-            refPath(where?.field),
-            `引用为空（来源 op ${where?.opId ?? "未知"}），需要短引用、稳定 ID 或 new: 别名。`,
-            "error",
-            true,
-            { line: where?.line, opId: where?.opId }
-          )
-        ]
-      };
-    }
-    const isNew = raw.startsWith(NEW_PREFIX);
-    const alias = isNew ? raw.slice(NEW_PREFIX.length).trim() : raw;
-    const entries = scope.all();
-    const aliasMatches = entries.filter((entry) => entry.alias === alias);
-    let candidates = aliasMatches;
-    if (isNew) {
-      const declaredMatches = aliasMatches.filter((entry) => entry.declaredByOpId !== null);
-      candidates = declaredMatches.length > 0 ? declaredMatches : [];
-    }
-    if (candidates.length > 0) {
-      const ids2 = new Set(candidates.map((entry) => entry.id));
-      if (ids2.size > 1) {
-        const detail = candidates.map((entry) => `${entry.id}（${entry.kind}${entry.declaredByOpId ? `，声明自 op ${entry.declaredByOpId}` : ""}）`).join("、");
-        return {
-          entry: null,
-          issues: [
-            makeIssue(
-              "REF_AMBIGUOUS",
-              refPath(where?.field),
-              `引用「${raw}」匹配到多个对象：${detail}。不随机挑选，需要模型改用明确 ID 或消歧${where?.opId ? `（来源 op ${where.opId}）` : ""}。`,
-              "error",
-              true,
-              { line: where?.line, opId: where?.opId }
-            )
-          ]
-        };
-      }
-      return checkKind(candidates[0], raw, expectedKind, where);
-    }
-    if (isNew && aliasMatches.length > 0) {
-      return {
-        entry: null,
-        issues: [
-          makeIssue(
-            "REF_UNKNOWN",
-            refPath(where?.field),
-            `引用「${raw}」在本批没有被任何操作以 ref:"${raw}" 声明；存在的同别名对象不是本批新建，禁止按相似名字自动合并（来源 op ${where?.opId ?? "未知"}）。`,
-            "error",
-            true,
-            { line: where?.line, opId: where?.opId }
-          )
-        ]
-      };
-    }
-    if (!isNew) {
-      const byId9 = scope.byId(raw);
-      if (byId9) return checkKind(byId9, raw, expectedKind, where);
-    }
-    return {
-      entry: null,
-      issues: [
-        makeIssue(
-          "REF_UNKNOWN",
-          refPath(where?.field),
-          `引用「${raw}」无法解析：既不是本批 new: 声明，也不在程序提供的短引用/稳定 ID 中（来源 op ${where?.opId ?? "未知"}）。`,
-          "error",
-          true,
-          { line: where?.line, opId: where?.opId }
-        )
-      ]
-    };
-  }
-  function collectLocalIds(spec) {
-    const pool = /* @__PURE__ */ new Set();
-    for (const [collection2, fields] of Object.entries(LAYOUT_LOCAL_COLLECTIONS)) {
-      const rows4 = spec[collection2];
-      if (!Array.isArray(rows4)) continue;
-      for (const row3 of rows4) {
-        if (row3 === null || typeof row3 !== "object") continue;
-        for (const field of fields) {
-          const id2 = row3[field];
-          if (typeof id2 !== "string") continue;
-          const trimmed = id2.trim();
-          if (trimmed.length === 0) continue;
-          pool.add(trimmed);
-          const bare = newAliasOf(trimmed);
-          if (bare !== null) pool.add(bare);
-        }
-      }
-    }
-    return pool;
-  }
-  function resolveLayoutSpecRefs(spec, scope, where) {
-    const issues = [];
-    const dependencies = [];
-    const seen = /* @__PURE__ */ new Set();
-    const out = { ...spec };
-    const localPool = collectLocalIds(spec);
-    for (const [field, kind] of Object.entries(LAYOUT_SPEC_SCALAR_REF_FIELDS)) {
-      const raw = spec[field];
-      if (raw === void 0 || raw === null) continue;
-      if (typeof raw !== "string") continue;
-      const rawText = raw.trim();
-      const resolved = resolveRef(rawText, kind, scope, {
-        opId: where?.opId,
-        line: where?.line,
-        field: scalarRefPath(field)
-      });
-      if (resolved.entry !== null) {
-        out[field] = resolved.entry.id;
-        if (!seen.has(resolved.entry.id)) {
-          seen.add(resolved.entry.id);
-          dependencies.push(resolved.entry.id);
-        }
-        continue;
-      }
-      let reported = false;
-      for (const item of resolved.issues) {
-        issues.push(item);
-        reported = true;
-      }
-      if (!reported) {
-        issues.push(
-          makeIssue(
-            "REF_UNKNOWN",
-            refPath(scalarRefPath(field)),
-            `引用「${rawText}」无法解析为${kind}；id 必须来自本任务地点目录（来源 op ${where?.opId ?? "未知"}）。`,
-            "error",
-            true,
-            { opId: where?.opId, line: where?.line }
-          )
-        );
-      }
-    }
-    for (const [collection2, fields] of Object.entries(LAYOUT_SPEC_REF_FIELDS)) {
-      const rows4 = spec[collection2];
-      if (!Array.isArray(rows4)) continue;
-      const nextRows = [];
-      for (let i = 0; i < rows4.length; i += 1) {
-        const row3 = rows4[i];
-        if (row3 === null || typeof row3 !== "object") {
-          nextRows.push(row3);
-          continue;
-        }
-        const record3 = { ...row3 };
-        for (const [field, kind] of Object.entries(fields)) {
-          const raw = record3[field];
-          if (typeof raw !== "string") continue;
-          const rawText = raw.trim();
-          if (rawText.length === 0) continue;
-          const resolved = resolveRef(rawText, kind, scope, {
-            opId: where?.opId,
-            line: where?.line,
-            field: `spec.${collection2}[${i}].${field}`
-          });
-          if (resolved.entry !== null) {
-            record3[field] = resolved.entry.id;
-            if (!seen.has(resolved.entry.id)) {
-              seen.add(resolved.entry.id);
-              dependencies.push(resolved.entry.id);
-            }
-            continue;
-          }
-          const isNewRef = rawText.startsWith(NEW_PREFIX);
-          for (const item of resolved.issues) {
-            if (!isNewRef && item.code === "REF_UNKNOWN") continue;
-            issues.push(item);
-          }
-        }
-        for (const field of LAYOUT_LOCAL_FIELDS[collection2] ?? []) {
-          const raw = record3[field];
-          const alias = newAliasOf(raw);
-          if (alias === null) continue;
-          const rawText = typeof raw === "string" ? raw.trim() : "";
-          if (localPool.has(rawText) || localPool.has(alias)) continue;
-          issues.push(
-            makeIssue(
-              "REF_UNKNOWN",
-              refPath(`spec.${collection2}[${i}].${field}`),
-              `局部引用「${alias}」不在本请求 spec.${LAYOUT_LOCAL_COLLECTION} 的家具 ID 中；near/on 只认家具组的局部视觉 ID，不建实体、不按名字猜（来源 op ${where?.opId ?? "未知"}）。`,
-              "error",
-              true,
-              { opId: where?.opId, line: where?.line }
-            )
-          );
-        }
-        nextRows.push(record3);
-      }
-      out[collection2] = nextRows;
-    }
-    const deletes = out["deletes"];
-    if (deletes !== null && typeof deletes === "object" && !Array.isArray(deletes)) {
-      const nextDeletes = { ...deletes };
-      for (const [collection2, kind] of Object.entries(LAYOUT_DELETE_REF_KINDS)) {
-        const list3 = nextDeletes[collection2];
-        if (!Array.isArray(list3)) continue;
-        const nextList = [];
-        for (let i = 0; i < list3.length; i += 1) {
-          const raw = list3[i];
-          if (typeof raw !== "string") {
-            nextList.push(raw);
-            continue;
-          }
-          const rawText = raw.trim();
-          if (rawText.length === 0) {
-            nextList.push(raw);
-            continue;
-          }
-          if (kind === null) {
-            nextList.push(rawText);
-            continue;
-          }
-          const resolved = resolveRef(rawText, kind, scope, {
-            opId: where?.opId,
-            line: where?.line,
-            field: `spec.deletes.${collection2}[${i}]`
-          });
-          if (resolved.entry !== null) {
-            nextList.push(resolved.entry.id);
-            if (!seen.has(resolved.entry.id)) {
-              seen.add(resolved.entry.id);
-              dependencies.push(resolved.entry.id);
-            }
-            continue;
-          }
-          const isNewRef = rawText.startsWith(NEW_PREFIX);
-          for (const item of resolved.issues) {
-            if (!isNewRef && item.code === "REF_UNKNOWN") continue;
-            issues.push(item);
-          }
-          nextList.push(rawText);
-        }
-        nextDeletes[collection2] = nextList;
-      }
-      out["deletes"] = nextDeletes;
-    }
-    return {
-      ok: !issues.some((item) => item.severity === "error"),
-      spec: out,
-      issues,
-      dependencies
-    };
-  }
-  function collectNewAliases(ops) {
-    const out = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (const op of Array.isArray(ops) ? ops : []) {
-      for (const alias of newAliasesOf(op?.value)) {
-        if (!seen.has(alias)) {
-          seen.add(alias);
-          out.push(alias);
-        }
-      }
-    }
-    return out;
-  }
 
   // src/atlas-ops-normalize.ts
   init_define_ATLAS_BUILD_INFO();
@@ -9500,6 +9724,7 @@ END`;
     return { ok: !issues.some((entry) => entry.severity === "error"), issues };
   }
   var OP_KNOWN_FIELDS = {
+    "map.cue": cueFields,
     "location.upsert": [
       "name",
       "aliases",
@@ -9943,6 +10168,10 @@ END`;
       );
       return { op: null, issues, ignoredFields, systemFields };
     }
+    if (opName === "map.cue" && (!validCue(raw.data) || phase !== "observe" || typeof raw.source !== "string" || !/^\S+$/.test(raw.source) || Object.keys(raw).some((k) => !["op", "data", "source", "why"].includes(k)))) {
+      issues.push(issue2("MAP_CUE_INVALID", "$.data", "map.cue 需要当前来源、容器与合法关系，禁止坐标和额外字段", { severity: "error", retryable: false }));
+      return { op: null, issues, ignoredFields, systemFields };
+    }
     const op = { op: opName };
     if (typeof raw.ref === "string") {
       const ref2 = raw.ref.trim();
@@ -10109,6 +10338,8 @@ END`;
       return { ok: true };
     };
     switch (opName) {
+      case "map.cue":
+        return validCue(data) && typeof op.source === "string" && phase === "observe" ? { ok: true } : fail3("$.data", "空间关系或来源无效");
       case "location.upsert":
         return createOrModify("school");
       case "character.upsert": {
@@ -10393,9 +10624,9 @@ END`;
     }
   }
   function isKnownFieldForOp(op, field) {
-    const list3 = OP_KNOWN_FIELDS[op];
-    if (!list3) return false;
-    return list3.includes(field);
+    const list4 = OP_KNOWN_FIELDS[op];
+    if (!list4) return false;
+    return list4.includes(field);
   }
 
   // src/atlas-ops-entities.ts
@@ -10943,9 +11174,9 @@ END`;
   function clampSummary(text13) {
     return text13.trim().slice(0, MENTION_CONTEXT_SUMMARY_CHARS);
   }
-  function uniqueStrings(values, limit) {
+  function uniqueStrings(values2, limit) {
     const out = [];
-    for (const value of values) {
+    for (const value of values2) {
       if (value.length === 0 || out.includes(value)) continue;
       out.push(value);
       if (out.length >= limit) break;
@@ -11210,8 +11441,8 @@ END`;
       }
     }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-    const record3 = raw;
-    const declared = text(record3.type ?? record3.kind ?? record3.vehicleType ?? record3.class).toLowerCase();
+    const record4 = raw;
+    const declared = text(record4.type ?? record4.kind ?? record4.vehicleType ?? record4.class).toLowerCase();
     if (declared.length === 0) return null;
     const hit = VEHICLE_TYPE_DEFAULTS.find((entry) => entry.type === declared);
     return hit ? hit.type : null;
@@ -11651,12 +11882,12 @@ ${text(input?.description)}`);
       issues.push(issue5("PROMOTION_OBJECT_REQUIRED", "$.furnishingRef", "没有明确物体就不能提升：不按名字猜一件家具", "error"));
       return { furnishing: null, localId: null, issues };
     }
-    const list3 = canonical?.furnishing ?? [];
+    const list4 = canonical?.furnishing ?? [];
     const locationId = str2(canonical?.locationId);
     const full = raw.startsWith("space:") ? raw : furnishingOriginKey(locationId, raw);
-    const exact = list3.filter((entry) => entry.localId === full);
+    const exact = list4.filter((entry) => entry.localId === full);
     if (exact.length === 1) return { furnishing: exact[0] ?? null, localId: full, issues };
-    const matches = list3.filter((entry) => entry.localId === full || entry.localId.endsWith(`:furn:${raw.replace(/^furn:/, "")}`));
+    const matches = list4.filter((entry) => entry.localId === full || entry.localId.endsWith(`:furn:${raw.replace(/^furn:/, "")}`));
     if (matches.length > 1) {
       issues.push(issue5("PROMOTION_REF_AMBIGUOUS", "$.furnishingRef", `陈设引用 ${raw} 在本空间里对应 ${matches.length} 条：歧义引用不提升`, "error"));
       return { furnishing: null, localId: null, issues };
@@ -11981,8 +12212,8 @@ ${text(input?.description)}`);
     if (value === void 0) return { value: null, issues: [] };
     if (value === null) return { value: [], issues: [] };
     if (!Array.isArray(value)) return { value: null, issues: [issue6("FIELD_TYPE_INVALID", path, "aliases 必须是字符串数组", op)] };
-    const list3 = value.filter((v) => typeof v === "string" && v.trim().length > 0).map((v) => v.trim());
-    return { value: list3, issues: [] };
+    const list4 = value.filter((v) => typeof v === "string" && v.trim().length > 0).map((v) => v.trim());
+    return { value: list4, issues: [] };
   }
   function applyPosition(target2, data, op, issues, scope) {
     if (!Object.prototype.hasOwnProperty.call(data, "position")) return;
@@ -12232,17 +12463,17 @@ ${text(input?.description)}`);
     }
     const creating = !existing?.entry;
     const name = asString(data.name);
-    const identity = asString(data.identity) ?? "";
+    const identity2 = asString(data.identity) ?? "";
     const importanceReason = asString(data.importance_reason);
     const hasImportance = Object.prototype.hasOwnProperty.call(data, "importance") || importanceReason !== null;
-    const hasBootstrapHint = identity !== "" || hasImportance;
+    const hasBootstrapHint = identity2 !== "" || hasImportance;
     const sourceKeys = Array.isArray(op.value.source) ? op.value.source : op.value.source ? [op.value.source] : [];
     if (registration === "watch" && creating) {
       if (!name) {
         result.issues.push(issue6("MINIMUM_FIELD_MISSING", "$.data.name", "watch 候选至少需要 name", op));
         return result;
       }
-      const mention = mentionMutations(ctx, op, { name, identity, importanceHint: "review", sourceKeys });
+      const mention = mentionMutations(ctx, op, { name, identity: identity2, importanceHint: "review", sourceKeys });
       result.mutations.push(...mention.mutations);
       result.issues.push(...mention.issues);
       result.issues.push({
@@ -12258,7 +12489,7 @@ ${text(input?.description)}`);
     }
     if (creating && !hasBootstrapHint) {
       if (name) {
-        const mention = mentionMutations(ctx, op, { name, identity, importanceHint: "review", sourceKeys });
+        const mention = mentionMutations(ctx, op, { name, identity: identity2, importanceHint: "review", sourceKeys });
         result.mutations.push(...mention.mutations);
         result.issues.push(...mention.issues);
         result.issues.push({
@@ -12320,14 +12551,14 @@ ${text(input?.description)}`);
       changes.importance_reason = typeof data.importance_reason === "string" ? data.importance_reason : String(data.importance_reason ?? "");
     }
     if (Object.prototype.hasOwnProperty.call(data, "mobility_profiles")) {
-      const list3 = Array.isArray(data.mobility_profiles) ? data.mobility_profiles : null;
-      if (!list3) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.mobility_profiles", "mobility_profiles 必须是数组", op));
-      else changes.mobility_profiles_json = list3;
+      const list4 = Array.isArray(data.mobility_profiles) ? data.mobility_profiles : null;
+      if (!list4) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.mobility_profiles", "mobility_profiles 必须是数组", op));
+      else changes.mobility_profiles_json = list4;
     }
     if (Object.prototype.hasOwnProperty.call(data, "capabilities")) {
-      const list3 = Array.isArray(data.capabilities) ? data.capabilities : null;
-      if (!list3) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.capabilities", "capabilities 必须是数组", op));
-      else changes.capabilities_json = list3;
+      const list4 = Array.isArray(data.capabilities) ? data.capabilities : null;
+      if (!list4) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.capabilities", "capabilities 必须是数组", op));
+      else changes.capabilities_json = list4;
     }
     if (ctx.phase === "decision" && !creating) {
       const allowed = /* @__PURE__ */ new Set(["thought", "action_tendency", "importance", "importance_reason", "condition_note", "physical_status"]);
@@ -12441,9 +12672,9 @@ ${text(input?.description)}`);
       }
     }
     if (Object.prototype.hasOwnProperty.call(data, "properties")) {
-      const list3 = Array.isArray(data.properties) ? data.properties : null;
-      if (!list3) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.properties", "properties 必须是数组", op));
-      else changes.properties_json = list3;
+      const list4 = Array.isArray(data.properties) ? data.properties : null;
+      if (!list4) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.properties", "properties 必须是数组", op));
+      else changes.properties_json = list4;
     }
     if (creating && Object.prototype.hasOwnProperty.call(data, "placement")) {
       const placement = data.placement;
@@ -12744,9 +12975,9 @@ ${text(input?.description)}`);
     if (Object.prototype.hasOwnProperty.call(data, "description")) changes.description = String(data.description ?? "");
     if (Object.prototype.hasOwnProperty.call(data, "goal")) changes.goal = String(data.goal ?? "");
     if (Object.prototype.hasOwnProperty.call(data, "capabilities")) {
-      const list3 = Array.isArray(data.capabilities) ? data.capabilities : null;
-      if (!list3) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.capabilities", "capabilities 必须是数组", op));
-      else changes.capabilities_json = list3;
+      const list4 = Array.isArray(data.capabilities) ? data.capabilities : null;
+      if (!list4) result.issues.push(issue6("FIELD_TYPE_INVALID", "$.data.capabilities", "capabilities 必须是数组", op));
+      else changes.capabilities_json = list4;
     }
     ensureLocationRef(data, "headquarters_ref", op, result.issues, changes, "headquarters_location_id", ["location"], ctx.scope);
     if (result.issues.some((i) => i.severity === "error")) return result;
@@ -12866,9 +13097,9 @@ ${text(input?.description)}`);
     }
     if (parsed === null || parsed === void 0) return null;
     if (typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const record3 = parsed;
-    const kind = typeof record3.kind === "string" ? record3.kind : null;
-    const coordinates = Array.isArray(record3.coordinates) ? record3.coordinates : Array.isArray(record3.points) ? record3.points : [];
+    const record4 = parsed;
+    const kind = typeof record4.kind === "string" ? record4.kind : null;
+    const coordinates = Array.isArray(record4.coordinates) ? record4.coordinates : Array.isArray(record4.points) ? record4.points : [];
     const points = [];
     for (const point of coordinates) {
       const x = Array.isArray(point) ? Number(point[0]) : Number(point?.x);
@@ -12893,9 +13124,9 @@ ${text(input?.description)}`);
       }
     }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const record3 = parsed;
-    if (record3.quality !== "confirmed") return null;
-    const points = record3.points;
+    const record4 = parsed;
+    if (record4.quality !== "confirmed") return null;
+    const points = record4.points;
     if (!Array.isArray(points)) return null;
     const out = [];
     for (const point of points) {
@@ -13224,8 +13455,8 @@ ${text(input?.description)}`);
   };
   var rowRev = (row3) => typeof row3.row_rev === "number" ? row3.row_rev : null;
   var byId3 = (left, right) => left < right ? -1 : left > right ? 1 : 0;
-  function addAll(target2, values) {
-    for (const value of values) if (value !== null && value !== "") target2.add(value);
+  function addAll(target2, values2) {
+    for (const value of values2) if (value !== null && value !== "") target2.add(value);
   }
   function asStringArray(value) {
     return Array.isArray(value) ? value.filter((item) => typeof item === "string" && item !== "") : [];
@@ -13470,8 +13701,8 @@ ${text(input?.description)}`);
     return origin === "lorebook" || origin === "story";
   }
   function sortFacts(facts) {
-    const list3 = Array.isArray(facts) ? facts.filter((fact) => Boolean(fact) && typeof fact === "object") : [];
-    return [...list3].sort((left, right) => byString(text2(left.id), text2(right.id)));
+    const list4 = Array.isArray(facts) ? facts.filter((fact) => Boolean(fact) && typeof fact === "object") : [];
+    return [...list4].sort((left, right) => byString(text2(left.id), text2(right.id)));
   }
   function classifyBuildRequirement(input) {
     const location = input?.location ?? {};
@@ -13963,7 +14194,7 @@ ${text(input?.description)}`);
   }
   function selectPlacementCandidates(input) {
     const skipped = [];
-    const placed = new Set((input?.placed ?? []).map((record3) => text2(record3?.characterId)).filter((id2) => id2 !== ""));
+    const placed = new Set((input?.placed ?? []).map((record4) => text2(record4?.characterId)).filter((id2) => id2 !== ""));
     const inTransit = new Set(
       (input?.openJourneys ?? []).filter((journey) => ["moving", "paused", "blocked"].includes(text2(journey?.status).toLowerCase())).map((journey) => text2(journey?.mover_entity_id)).filter((id2) => id2 !== "")
     );
@@ -14010,10 +14241,10 @@ ${text(input?.description)}`);
     for (const row3 of Array.isArray(rows4) ? rows4 : []) {
       const payload = row3?.payload;
       if (!payload || typeof payload !== "object") continue;
-      const record3 = payload;
-      if (text2(record3.kind) !== NPC_PLACEMENT_RECORD_KIND) continue;
-      const characterId = text2(record3.characterId);
-      const locationId = text2(record3.locationId);
+      const record4 = payload;
+      if (text2(record4.kind) !== NPC_PLACEMENT_RECORD_KIND) continue;
+      const characterId = text2(record4.characterId);
+      const locationId = text2(record4.locationId);
       if (characterId === "" || locationId === "") continue;
       out.push({
         kind: NPC_PLACEMENT_RECORD_KIND,
@@ -14021,7 +14252,7 @@ ${text(input?.description)}`);
         locationId,
         basis: NPC_PLACEMENT_BASIS,
         reasonCode: "IDENTITY_FACILITY",
-        decidedAtTurn: text2(record3.decidedAtTurn)
+        decidedAtTurn: text2(record4.decidedAtTurn)
       });
     }
     return out;
@@ -14119,8 +14350,8 @@ ${text(input?.description)}`);
   function byId4(left, right) {
     return left < right ? -1 : left > right ? 1 : 0;
   }
-  function uniqueSorted(values) {
-    return [...new Set(values)].filter((value) => value.length > 0).sort(byId4);
+  function uniqueSorted(values2) {
+    return [...new Set(values2)].filter((value) => value.length > 0).sort(byId4);
   }
   var BOOTSTRAP_SCOPE_KEY = "bootstrap";
   function localScopeKey(focusIds) {
@@ -14994,8 +15225,8 @@ ${text(input?.description)}`);
     if (value === null) return "null";
     if (Array.isArray(value)) return `[${value.map((item) => factValueKey(item)).join(",")}]`;
     if (typeof value === "object") {
-      const record3 = value;
-      return `{${Object.keys(record3).sort().map((key) => `${JSON.stringify(key)}:${factValueKey(record3[key])}`).join(",")}}`;
+      const record4 = value;
+      return `{${Object.keys(record4).sort().map((key) => `${JSON.stringify(key)}:${factValueKey(record4[key])}`).join(",")}}`;
     }
     return JSON.stringify(value) ?? String(value);
   }
@@ -15357,7 +15588,7 @@ ${text(input?.description)}`);
     return kind === NPC_PLACEMENT_RECORD_KIND || row3.payload.kind === NPC_PLACEMENT_RECORD_KIND;
   }
   function readNpcPlacementRecords(rows4) {
-    const values = [];
+    const values2 = [];
     const issues = [];
     let rejectedRows = 0;
     for (const row3 of rows4) {
@@ -15373,8 +15604,8 @@ ${text(input?.description)}`);
         });
         continue;
       }
-      const records = npcPlacementRecordsFromProgress([{ payload: row3.payload }]);
-      if (records.length === 0) {
+      const records2 = npcPlacementRecordsFromProgress([{ payload: row3.payload }]);
+      if (records2.length === 0) {
         rejectedRows += 1;
         issues.push({
           path: `row.${row3.id}.payload_json`,
@@ -15385,15 +15616,15 @@ ${text(input?.description)}`);
         });
         continue;
       }
-      values.push(...records);
+      values2.push(...records2);
     }
-    return { values, issues, rejectedRows };
+    return { values: values2, issues, rejectedRows };
   }
   function collectIssues(row3, issues) {
     return issues.map((issue28) => ({ ...issue28, rowId: row3.id, scopeKey: row3.scopeKey }));
   }
   function readWorldBuildJobs(rows4) {
-    const values = [];
+    const values2 = [];
     const issues = [];
     let rejectedRows = 0;
     for (const row3 of rows4) {
@@ -15415,13 +15646,13 @@ ${text(input?.description)}`);
         issues.push(...collectIssues(row3, decoded2.issues));
         continue;
       }
-      values.push(decoded2.value);
+      values2.push(decoded2.value);
     }
-    values.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-    return { values, issues, rejectedRows };
+    values2.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+    return { values: values2, issues, rejectedRows };
   }
   function readWorldBuildTargets(rows4, jobId) {
-    const values = [];
+    const values2 = [];
     const issues = [];
     let rejectedRows = 0;
     for (const row3 of rows4) {
@@ -15444,13 +15675,13 @@ ${text(input?.description)}`);
         continue;
       }
       if (jobId !== void 0 && decoded2.value.jobId !== jobId) continue;
-      values.push(decoded2.value);
+      values2.push(decoded2.value);
     }
-    values.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-    return { values, issues, rejectedRows };
+    values2.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+    return { values: values2, issues, rejectedRows };
   }
   function readWorldFacts(rows4) {
-    const values = [];
+    const values2 = [];
     const issues = [];
     let rejectedRows = 0;
     for (const row3 of rows4) {
@@ -15472,10 +15703,10 @@ ${text(input?.description)}`);
         issues.push(...collectIssues(row3, decoded2.issues));
         continue;
       }
-      values.push(decoded2.value);
+      values2.push(decoded2.value);
     }
-    values.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-    return { values, issues, rejectedRows };
+    values2.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+    return { values: values2, issues, rejectedRows };
   }
   function countBuildTargets(targets) {
     let requiredDone = 0;
@@ -15808,7 +16039,7 @@ ${text(input?.description)}`);
     return String(Math.trunc(value));
   }
   function formatTaskContext(input) {
-    const values = {
+    const values2 = {
       phase: requireText("PROMPT_TASK_CONTEXT_INCOMPLETE", "本批阶段", input.phase),
       chatUid: requireText("PROMPT_TASK_CONTEXT_INCOMPLETE", "chatUid", input.chatUid),
       branchId: requireText("PROMPT_TASK_CONTEXT_INCOMPLETE", "branchId", input.branchId),
@@ -15824,7 +16055,7 @@ ${text(input?.description)}`);
       priorBindings: list(input.priorBindings, "（无）")
     };
     const rendered = TASK_CONTEXT_TEMPLATE.replace(placeholderRe(), (match, name) => {
-      const value = values[name];
+      const value = values2[name];
       if (value === void 0) throw fail("PROMPT_TEMPLATE_UNKNOWN_PLACEHOLDER", `任务模板占位符 ${match} 没有对应的程序数据`);
       return value;
     });
@@ -16195,7 +16426,7 @@ ${lines.join("\n")}
   var asId3 = (value) => typeof value === "string" && value ? value : null;
   var finite3 = (value) => typeof value === "number" && Number.isFinite(value);
   var byId6 = (left, right) => left < right ? -1 : left > right ? 1 : 0;
-  var uniqueSorted2 = (values) => [...new Set(values)].sort(byId6);
+  var uniqueSorted2 = (values2) => [...new Set(values2)].sort(byId6);
   function baselineFloorRooms(locations, extent2, ref2, sizeOf) {
     const local = locations.filter((row3) => row3.kind !== "floor").sort((a, b) => byId6(String(a.id), String(b.id)));
     const perSide = Math.ceil(local.length / 2);
@@ -17185,7 +17416,7 @@ ${entry.text}`.toLowerCase();
     const deferred = [];
     const cache = input?.cache;
     const usable = [];
-    const identity = /* @__PURE__ */ new Map();
+    const identity2 = /* @__PURE__ */ new Map();
     const seenKeys = /* @__PURE__ */ new Set();
     for (const entry of snapshot2) {
       if (!entry || typeof entry.key !== "string" || entry.key.trim().length === 0) continue;
@@ -17195,7 +17426,7 @@ ${entry.text}`.toLowerCase();
       const text13 = typeof entry.text === "string" ? entry.text : "";
       const hostTruncated = looksHostTruncated(text13);
       const { contentHash, derived } = contentIdentity(entry);
-      identity.set(key, { contentHash, derived });
+      identity2.set(key, { contentHash, derived });
       if (derived && text13.length > 0) {
         issues.push(
           makeIssue2(
@@ -17256,7 +17487,7 @@ ${entry.text}`.toLowerCase();
     for (const entry of usable) {
       const key = entry.key.trim();
       const text13 = typeof entry.text === "string" ? entry.text : "";
-      const { contentHash } = identity.get(key) ?? contentIdentity(entry);
+      const { contentHash } = identity2.get(key) ?? contentIdentity(entry);
       if (text13.length === 0) {
         remaining.push({ sourceKey: key, contentHash, kind: String(entry.kind ?? ""), remainingChars: 0, reason: "来源为空文本" });
         continue;
@@ -17506,10 +17737,10 @@ ${entry.text}`.toLowerCase();
       }
     }
     const maxBatches = complete ? groups.length : Math.max(1, Math.min(MAX_BATCHES, Math.floor(options.maxBatches ?? MAX_BATCHES)));
-    const names = [...new Set(maps.flatMap((m) => [m.name, m.name.replace(/(?:地图|平面图|区域图)$/, "")]).filter((n) => n.length >= 2))];
+    const names2 = [...new Set(maps.flatMap((m) => [m.name, m.name.replace(/(?:地图|平面图|区域图)$/, "")]).filter((n) => n.length >= 2))];
     const ranked = groups.map((chunks2, index) => {
       const text13 = chunks2.map((c) => c.text).join("");
-      return { chunks: chunks2, index, score: names.reduce((score, name) => score + (text13.includes(name) ? 100 : 0), 0) + Math.min(40, (text13.match(/东侧|西侧|南侧|北侧|相邻|位于|道路|街区|城区|房间|建筑|河流/g) ?? []).length) };
+      return { chunks: chunks2, index, score: names2.reduce((score, name) => score + (text13.includes(name) ? 100 : 0), 0) + Math.min(40, (text13.match(/东侧|西侧|南侧|北侧|相邻|位于|道路|街区|城区|房间|建筑|河流/g) ?? []).length) };
     });
     const selected = ranked.sort((a, b) => b.score - a.score || b.index - a.index).slice(0, maxBatches).sort((a, b) => a.index - b.index);
     return selected.map(({ chunks: batchChunks, index }) => {
@@ -17866,15 +18097,15 @@ ${entry.text}`.toLowerCase();
       if (id2.length === 0) continue;
       archiveNames.set(id2, { name: str5(entry.name), description: str5(entry.description), role: str5(entry.role) });
     }
-    const records = Array.isArray(world3.entityRecords) ? world3.entityRecords : [];
-    for (const record3 of records) {
-      if (!isPlainObject7(record3)) continue;
-      const id2 = str5(record3.id);
+    const records2 = Array.isArray(world3.entityRecords) ? world3.entityRecords : [];
+    for (const record4 of records2) {
+      if (!isPlainObject7(record4)) continue;
+      const id2 = str5(record4.id);
       if (id2.length === 0) continue;
-      const type = str5(record3.type).toLowerCase();
+      const type = str5(record4.type).toLowerCase();
       if (isCharacterType(type)) {
-        const baseline = isPlainObject7(record3.baseline) ? record3.baseline : {};
-        archiveNames.set(id2, { name: str5(record3.name), description: str5(baseline.description ?? baseline.summary), role: str5(baseline.role ?? archiveNames.get(id2)?.role) });
+        const baseline = isPlainObject7(record4.baseline) ? record4.baseline : {};
+        archiveNames.set(id2, { name: str5(record4.name), description: str5(baseline.description ?? baseline.summary), role: str5(baseline.role ?? archiveNames.get(id2)?.role) });
       }
     }
     const states = Array.isArray(world3.characterStates) ? world3.characterStates : [];
@@ -17921,20 +18152,20 @@ ${entry.text}`.toLowerCase();
       archiveIndex += 1;
     }
     let itemIndex = 0;
-    for (const record3 of records) {
-      if (!isPlainObject7(record3)) {
+    for (const record4 of records2) {
+      if (!isPlainObject7(record4)) {
         skipped.push({ kind: "item", legacyId: "", reason: "WORLD_ENTITY_NOT_OBJECT" });
         continue;
       }
-      const id2 = str5(record3.id);
+      const id2 = str5(record4.id);
       if (id2.length === 0) {
         skipped.push({ kind: "item", legacyId: "", reason: "WORLD_ENTITY_ID_MISSING" });
         continue;
       }
-      const type = str5(record3.type).toLowerCase();
+      const type = str5(record4.type).toLowerCase();
       if (isCharacterType(type) || isFactionType(type) || isNonItemType(type)) continue;
-      const baseline = isPlainObject7(record3.baseline) ? record3.baseline : {};
-      const anchor = isPlainObject7(record3.mapAnchor) ? record3.mapAnchor : null;
+      const baseline = isPlainObject7(record4.baseline) ? record4.baseline : {};
+      const anchor = isPlainObject7(record4.mapAnchor) ? record4.mapAnchor : null;
       const pointId = anchor ? str5(anchor.pointId) : "";
       items.push({
         kind: "item",
@@ -17943,7 +18174,7 @@ ${entry.text}`.toLowerCase();
         origin: `$.world.entityRecords[${itemIndex}]`,
         raw: {
           id: `item:${id2}`,
-          name: str5(record3.name) || id2,
+          name: str5(record4.name) || id2,
           description: str5(baseline.description ?? baseline.summary),
           status: str5(baseline.status),
           holderCharacterId: str5(baseline.holderCharacterId ?? baseline.holder ?? baseline.owner) || null,
@@ -18015,18 +18246,18 @@ ${entry.text}`.toLowerCase();
       factions.push(...byName.values());
     }
     if (sources.world) {
-      const records = Array.isArray(sources.world.entityRecords) ? sources.world.entityRecords : [];
-      records.forEach((record3, index) => {
-        if (!isPlainObject7(record3)) return;
-        if (!isFactionType(str5(record3.type).toLowerCase())) return;
-        const id2 = str5(record3.id);
-        const baseline = isPlainObject7(record3.baseline) ? record3.baseline : {};
+      const records2 = Array.isArray(sources.world.entityRecords) ? sources.world.entityRecords : [];
+      records2.forEach((record4, index) => {
+        if (!isPlainObject7(record4)) return;
+        if (!isFactionType(str5(record4.type).toLowerCase())) return;
+        const id2 = str5(record4.id);
+        const baseline = isPlainObject7(record4.baseline) ? record4.baseline : {};
         factions.push({
           kind: "faction",
           legacyId: id2,
           index,
           origin: `$.world.entityRecords[${index}]`,
-          raw: { id: id2, name: str5(record3.name) || id2, description: str5(baseline.description ?? baseline.summary) }
+          raw: { id: id2, name: str5(record4.name) || id2, description: str5(baseline.description ?? baseline.summary) }
         });
       });
     }
@@ -18035,9 +18266,9 @@ ${entry.text}`.toLowerCase();
       relations.push(...toCandidates(rowList(selected.payload, "relations"), "relation", `$.tables.${selected.key}.relations`, skipped));
     }
     for (const character of characters) {
-      const list3 = character.raw.relations;
-      if (!Array.isArray(list3)) continue;
-      list3.forEach((entry, index) => {
+      const list4 = character.raw.relations;
+      if (!Array.isArray(list4)) continue;
+      list4.forEach((entry, index) => {
         const raw2 = isPlainObject7(entry) ? { subjectId: character.legacyId, ...entry } : { subjectId: character.legacyId, description: str5(entry) };
         relations.push({
           kind: "relation",
@@ -19359,8 +19590,8 @@ ${entry.text}`.toLowerCase();
     for (const mapId of mapIds) {
       const container = mapsById.get(mapId).containerLocationId;
       if (!container) continue;
-      const list3 = mapsByContainer.get(container);
-      if (list3) list3.push(mapId);
+      const list4 = mapsByContainer.get(container);
+      if (list4) list4.push(mapId);
       else mapsByContainer.set(container, [mapId]);
     }
     const unlinked = /* @__PURE__ */ new Set();
@@ -19371,20 +19602,20 @@ ${entry.text}`.toLowerCase();
       issues.push(topologyIssue(code, message, severity, extra));
     }
     function soleContainerMap(locationId, selfMapId) {
-      const list3 = mapsByContainer.get(locationId);
-      if (!list3 || list3.length === 0) return null;
-      if (list3.length > 1) {
-        for (const id2 of list3) if (id2 !== selfMapId) unlinked.add(id2);
+      const list4 = mapsByContainer.get(locationId);
+      if (!list4 || list4.length === 0) return null;
+      if (list4.length > 1) {
+        for (const id2 of list4) if (id2 !== selfMapId) unlinked.add(id2);
         report(
           "AMBIGUOUS_CONTAINER_MAP",
           `ambiguous:${locationId}`,
-          `地点 ${locationId} 被 ${list3.length} 张地图当作容器：不随机取第一项，全部列入未挂接`,
+          `地点 ${locationId} 被 ${list4.length} 张地图当作容器：不随机取第一项，全部列入未挂接`,
           "error",
-          { locationId, relatedIds: [...list3] }
+          { locationId, relatedIds: [...list4] }
         );
         return null;
       }
-      const only = list3[0];
+      const only = list4[0];
       if (only === selfMapId) return null;
       return only;
     }
@@ -19878,9 +20109,9 @@ ${entry.text}`.toLowerCase();
       const mover = String(j.mover_entity_id);
       const status = String(j.status);
       if (["moving", "paused", "blocked"].includes(status)) {
-        const list3 = openByMover.get(mover) ?? [];
-        list3.push(String(j.id));
-        openByMover.set(mover, list3);
+        const list4 = openByMover.get(mover) ?? [];
+        list4.push(String(j.id));
+        openByMover.set(mover, list4);
       }
       if (["moving", "paused", "blocked"].includes(status) && deadOrDown.has(mover)) {
         violations.push(violation("INVARIANT_DEAD_MOVER_TRAVELING", "journeys", String(j.id), "mover_entity_id", "已死亡/失去行动能力者不能有未结束行程"));
@@ -19894,9 +20125,9 @@ ${entry.text}`.toLowerCase();
         violations.push(violation("INVARIANT_JOURNEY_TIME_ORDER", "journeys", String(j.id), "last_advanced_at_s", "last_advanced_at_s 不能早于 started_at_s"));
       }
     }
-    for (const list3 of openByMover.values()) {
-      if (list3.length > 1) {
-        violations.push(violation("INVARIANT_MULTIPLE_OPEN_JOURNEYS", "journeys", list3[0], "mover_entity_id", `同一 mover 有 ${list3.length} 条未结束行程`));
+    for (const list4 of openByMover.values()) {
+      if (list4.length > 1) {
+        violations.push(violation("INVARIANT_MULTIPLE_OPEN_JOURNEYS", "journeys", list4[0], "mover_entity_id", `同一 mover 有 ${list4.length} 条未结束行程`));
       }
     }
     const actions = rowsOf(db, "actions", branchId);
@@ -20515,9 +20746,9 @@ ${entry.text}`.toLowerCase();
     const children = /* @__PURE__ */ new Map();
     for (const [id2, parent] of parentOf) {
       if (!parent || !affected.has(id2)) continue;
-      const list3 = children.get(parent) ?? [];
-      list3.push(id2);
-      children.set(parent, list3);
+      const list4 = children.get(parent) ?? [];
+      list4.push(id2);
+      children.set(parent, list4);
     }
     const queue = [targetTurnId];
     while (queue.length > 0) {
@@ -20758,13 +20989,13 @@ ${entry.text}`.toLowerCase();
         });
       }
       const columns = Object.keys(step.restore);
-      const values = columns.map((column) => normalizeValue2(step.restore[column]));
+      const values2 = columns.map((column) => normalizeValue2(step.restore[column]));
       if (step.operation === "delete") {
         const placeholders = columns.map(() => "?").join(", ");
-        runBound(db, `INSERT OR REPLACE INTO ${table} (${columns.join(", ")}) VALUES (${placeholders})`, values);
+        runBound(db, `INSERT OR REPLACE INTO ${table} (${columns.join(", ")}) VALUES (${placeholders})`, values2);
       } else {
         const assignments = columns.map((column) => `${column} = ?`).join(", ");
-        runBound(db, `UPDATE ${table} SET ${assignments} WHERE ${whereSql}`, [...values, ...whereParams]);
+        runBound(db, `UPDATE ${table} SET ${assignments} WHERE ${whereSql}`, [...values2, ...whereParams]);
       }
       restored += 1;
     }
@@ -21263,8 +21494,8 @@ ${entry.text}`.toLowerCase();
     const buckets = /* @__PURE__ */ new Map();
     for (let i = 0; i < n; i += 1) {
       const root = uf.find(i);
-      const list3 = buckets.get(root);
-      if (list3) list3.push(i);
+      const list4 = buckets.get(root);
+      if (list4) list4.push(i);
       else buckets.set(root, [i]);
     }
     const groups = [];
@@ -21357,8 +21588,8 @@ ${entry.text}`.toLowerCase();
     const buckets = /* @__PURE__ */ new Map();
     groups.forEach((g, i) => {
       const root = uf.find(i);
-      const list3 = buckets.get(root);
-      if (list3) list3.push(g);
+      const list4 = buckets.get(root);
+      if (list4) list4.push(g);
       else buckets.set(root, [g]);
     });
     const out = [];
@@ -21742,16 +21973,16 @@ ${entry.text}`.toLowerCase();
       );
       const out = [];
       for (const ref2 of requested) {
-        const lookup = lookupSource(catalogue, ref2);
-        if (lookup.ok) {
-          if (!out.includes(lookup.entry.key)) out.push(lookup.entry.key);
+        const lookup2 = lookupSource(catalogue, ref2);
+        if (lookup2.ok) {
+          if (!out.includes(lookup2.entry.key)) out.push(lookup2.entry.key);
           continue;
         }
-        if (lookup.code === "SOURCE_REF_SHAPE_INVALID") {
+        if (lookup2.code === "SOURCE_REF_SHAPE_INVALID") {
           issues.push(makeIssue3(
-            lookup.code,
+            lookup2.code,
             "$.source",
-            lookup.message,
+            lookup2.message,
             "error",
             true,
             typeof op?.op === "string" ? op.op : void 0
@@ -24204,6 +24435,7 @@ ${entry.text}`.toLowerCase();
   }
   var COMPILERS = {
     "location.upsert": compileLocationUpsert,
+    "map.cue": compileCue,
     "character.upsert": compileCharacterUpsert,
     "item.upsert": compileItemUpsert,
     "item.transfer": compileItemTransfer,
@@ -24380,6 +24612,349 @@ ${entry.text}`.toLowerCase();
     return { results, merged, issues, scope, aliasById: declared.aliasById, normalized };
   }
 
+  // src/atlas-map-sketch.ts
+  init_define_ATLAS_BUILD_INFO();
+
+  // src/atlas-db-envelope.ts
+  init_define_ATLAS_BUILD_INFO();
+  var B64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  function bytesToBase64(bytes2) {
+    const B = globalThis.Buffer;
+    if (typeof B !== "undefined") {
+      return B.from(bytes2).toString("base64");
+    }
+    let out = "";
+    for (let i = 0; i < bytes2.length; i += 3) {
+      const b0 = bytes2[i];
+      const b1 = i + 1 < bytes2.length ? bytes2[i + 1] : 0;
+      const b2 = i + 2 < bytes2.length ? bytes2[i + 2] : 0;
+      out += B64_ALPHABET[b0 >> 2];
+      out += B64_ALPHABET[(b0 & 3) << 4 | b1 >> 4];
+      out += i + 1 < bytes2.length ? B64_ALPHABET[(b1 & 15) << 2 | b2 >> 6] : "=";
+      out += i + 2 < bytes2.length ? B64_ALPHABET[b2 & 63] : "=";
+    }
+    return out;
+  }
+  var HEX = "0123456789abcdef";
+  function toHex(bytes2) {
+    let out = "";
+    for (const b of bytes2) out += HEX[b >> 4] + HEX[b & 15];
+    return out;
+  }
+  function utf8Bytes3(text13) {
+    return new TextEncoder().encode(text13);
+  }
+  function sha256HexSync(bytes2) {
+    if (typeof bytes2 === "string") return stableHexHash(bytes2);
+    let text13 = "";
+    for (const b of bytes2) text13 += String.fromCharCode(b);
+    return stableHexHash(text13);
+  }
+  async function sha256Hex2(bytes2) {
+    const data = typeof bytes2 === "string" ? utf8Bytes3(bytes2) : bytes2;
+    const subtle = globalThis.crypto?.subtle;
+    if (subtle) {
+      const digestInput = new Uint8Array(data.length);
+      digestInput.set(data);
+      const digest = await subtle.digest("SHA-256", digestInput);
+      return toHex(new Uint8Array(digest));
+    }
+    return sha256HexAsyncNode(data);
+  }
+  async function sha256HexAsyncNode(data) {
+    return sha256HexSync(data);
+  }
+  async function encodeSnapshot(bytes2, identity2) {
+    if (!(bytes2 instanceof Uint8Array)) {
+      throw new AtlasDbError("ENVELOPE_BYTES_REQUIRED", "encodeSnapshot 需要 Uint8Array（不能把导出结果 JSON.stringify 成数字对象）", {
+        received: typeof bytes2
+      });
+    }
+    const schemaVersion = identity2.schemaVersion ?? ATLAS_SCHEMA_VERSION;
+    if (schemaVersion !== ATLAS_SCHEMA_VERSION) {
+      throw new AtlasDbError("ENVELOPE_SCHEMA_UNSUPPORTED", `拒绝生成 schema_version=${schemaVersion} 的存档（本实现为 ${ATLAS_SCHEMA_VERSION}）`, {
+        schemaVersion,
+        supported: ATLAS_SCHEMA_VERSION
+      });
+    }
+    const sha = await sha256Hex2(bytes2);
+    return {
+      format: "atlas-sqlite",
+      storage_version: 1,
+      chat_uid: identity2.chatUid,
+      world_uid: identity2.worldUid,
+      storage_revision: identity2.storageRevision,
+      active_branch_id: identity2.activeBranchId,
+      schema_version: schemaVersion,
+      encoding: "sqlite-base64",
+      byte_length: bytes2.length,
+      sha256: sha,
+      data: bytesToBase64(bytes2),
+      assets: identity2.assets ?? []
+    };
+  }
+
+  // src/atlas-map-sketch.ts
+  var clean = (x) => typeof x === "string" ? x.trim() : "";
+  var list2 = (x) => Array.isArray(x) ? x : [];
+  var record2 = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  var names = (v) => {
+    if (typeof v === "string") {
+      try {
+        v = JSON.parse(v);
+      } catch {
+        return [];
+      }
+    }
+    return list2(v).map(clean).filter(Boolean);
+  };
+  var lookup = (map, v) => Object.hasOwn(map, v) ? map[v] : Object.values(map).includes(v) ? v : "";
+  var biomes = { 山区: "mountain", 山地: "mountain", 雪山: "mountain", 山脉: "mountain", 山谷: "mountain", 原野: "wilderness", 荒野: "wilderness", 野外: "wilderness", 森林: "wilderness", 草原: "wilderness", 海洋: "ocean", 海域: "ocean", 群岛: "ocean" };
+  var cities = { 城市: "city", 城镇: "city", 小镇: "city", 村庄: "city", 港城: "city", 街区: "district" };
+  var forms = { 棋盘: "grid", 网格: "grid", 放射: "radial", 老城: "organic", 山城: "hillside" };
+  var roles = { 山峰: "summit", 雪峰: "summit", 山口: "pass", 隘口: "pass", 森林: "forest", 树林: "forest", 营地: "camp", 遗址: "ruins", 遗迹: "ruins", 洞穴: "cave", 泉水: "spring", 温泉: "spring", 瀑布: "waterfall", 湖泊: "lake", 湖: "lake", 岛屿: "island", 海岛: "island", 岛: "island", 港口: "harbor", 海港: "harbor", 锚地: "anchorage", 礁石: "reef", 暗礁: "reef", 灯塔: "lighthouse", 海岬: "cape", 码头: "pier", 客栈: "inn", 旅馆: "inn", 车站: "station", 市场: "market", 公园: "park", 书院: "academy", 广场: "venue", 医院: "hospital", 商铺: "venue", 建筑: "venue", 其他: "venue" };
+  var axes = { 东: "east", 西: "west", 南: "south", 北: "north", 附近: "near", 岛上: "on", 位于岛上: "on", 对面: "opposite" };
+  var links = { 小径: "trail", 山径: "trail", 山路: "trail", 道路: "trail", 陆路: "trail", 航线: "sea_lane", 海路: "sea_lane", 封闭: "blocked", 封锁: "blocked", 阻断: "blocked" };
+  var roleHints = [
+    [/锚地$/, "anchorage"],
+    [/[礁]$/, "reef"],
+    [/岛$/, "island"],
+    [/港$/, "harbor"],
+    [/峰$/, "summit"],
+    [/(山口|隘口)$/, "pass"],
+    [/林$/, "forest"],
+    [/营地$/, "camp"],
+    [/(湖|潭)$/, "lake"],
+    [/洞穴$/, "cave"],
+    [/遗[址迹]$/, "ruins"],
+    [/温泉$/, "spring"],
+    [/公园$/, "park"],
+    [/(客栈|旅馆)$/, "inn"]
+  ];
+  function place(raw) {
+    const obj = record2(raw);
+    const name = clean(typeof raw === "string" ? raw : Array.isArray(raw) ? raw[0] : obj.名称 ?? obj.name);
+    const type = clean(Array.isArray(raw) ? raw[1] : obj.类型 ?? obj.type);
+    return { name, type, role: lookup(roles, type) };
+  }
+  function same2(e, n) {
+    return e.ref === n || e.name === n || e.aliases.includes(n);
+  }
+  function catalog(ctx, ops) {
+    const entities = [];
+    const idMap = new Map(ctx.refs.map((r) => [r.id, r.alias]));
+    for (const r of ctx.refs) {
+      if (r.kind !== "location" && r.kind !== "character") continue;
+      const actor = r.kind === "character";
+      const row3 = ctx.tables.selectOne(actor ? "characters" : "locations", ctx.branch, r.id);
+      if (!row3 || row3.status !== "active") continue;
+      entities.push({
+        ref: r.alias,
+        actor,
+        name: clean(row3.name),
+        kind: clean(row3.kind),
+        aliases: names(row3.aliases_json),
+        parent: row3.parent_location_id ? idMap.get(String(row3.parent_location_id)) ?? "!unknown" : void 0,
+        mobile: row3.mobility === "mobile",
+        hero: row3.role === "protagonist"
+      });
+    }
+    for (const { value: v } of ops) {
+      if (!v.ref?.startsWith("new:") || !["location.upsert", "character.upsert"].includes(v.op) || !clean(v.data?.name)) continue;
+      entities.push({
+        ref: v.ref,
+        name: clean(v.data?.name),
+        kind: clean(v.data?.kind),
+        parent: clean(v.data?.parent_ref) || void 0,
+        actor: v.op === "character.upsert",
+        aliases: names(v.data?.aliases),
+        mobile: v.data?.mobility === "mobile",
+        hero: v.data?.role === "protagonist"
+      });
+    }
+    return entities;
+  }
+  function expandSketches(ops, ctx, issues) {
+    if (!ops.some((o) => o.value.op === "map.sketch")) return ops;
+    const entities = catalog(ctx, ops);
+    const reserved = new Set(ops.map((o) => o.value.ref));
+    let seq = 0;
+    function allocate() {
+      let ref2;
+      do {
+        ref2 = "new:sketch_" + ++seq;
+      } while (reserved.has(ref2));
+      reserved.add(ref2);
+      return ref2;
+    }
+    const output = [];
+    const stories = ctx.sources.filter((s) => s.kind === "story" && s.key.startsWith("story:") && s.hash && s.text.trim());
+    for (const op of ops) {
+      let emit2 = function(value) {
+        const raw = JSON.stringify(value);
+        if (emitted.has(raw)) return;
+        emitted.add(raw);
+        const rawHash = sha256HexSync(raw);
+        output.push({ line: op.line, opId: "sketch_" + op.opId + "_" + emitted.size + "_" + rawHash.slice(0, 8), rawHash, value });
+      }, resolve2 = function(n) {
+        const matches = local().filter((e) => same2(e, n));
+        return matches.length === 1 ? matches[0] : void 0;
+      };
+      var emit = emit2, resolve = resolve2;
+      if (op.value.op !== "map.sketch") {
+        output.push(op);
+        continue;
+      }
+      const d = op.value.data ?? {};
+      const warn2 = (code, path, message) => issues.push({
+        code: "SKETCH_" + code,
+        path: "$.data." + path,
+        line: op.line,
+        message,
+        severity: "warning",
+        retryable: false
+      });
+      const story = op.value.source === void 0 ? stories.length === 1 ? stories[0] : void 0 : stories.find((s) => s.key === op.value.source);
+      if (!story) {
+        warn2("SOURCE", "source", "无法唯一匹配当前正文，略过简表");
+        continue;
+      }
+      const source = story.key, body = story.text;
+      const emitted = /* @__PURE__ */ new Set();
+      const rows4 = list2(d.地点 ?? d.places).map(place);
+      const env = clean(d.环境 ?? d.biome);
+      const heading = body.trim().match(/^(?:在|来到|走进|进入)?([\p{Script=Han}]{1,8}?(?:山地|山脉|山谷|海域|群岛|原野|荒野|草原|森林|城|镇|府))(?=里|中|内|，|。|的|有)/u)?.[1];
+      const scope = clean(d.范围 ?? d.区域 ?? d.scope ?? op.value.ref) || (heading && !rows4.some((r) => r.name === heading) ? heading : "");
+      const existing = entities.filter((e) => !e.actor && ["region", "natural", "city", "district"].includes(e.kind));
+      const candidates = scope ? existing.filter((e) => same2(e, scope)) : existing.filter((e) => e.kind !== "natural" && body.includes(e.name));
+      if (candidates.length > 1) {
+        warn2("AMBIGUOUS", "范围", "存在多个同名区域，请用已有引用");
+        continue;
+      }
+      let root = candidates[0];
+      const knownNames = rows4.flatMap((r) => entities.filter((e) => !e.actor && same2(e, r.name) && e.parent).map((e) => e.parent));
+      if (!root && !scope && new Set(knownNames).size === 1) root = existing.find((e) => e.ref === knownNames[0]);
+      const areaName = root?.name ?? scope;
+      if (!root && (!scope || !body.includes(scope) || entities.some((e) => !e.actor && same2(e, scope)))) {
+        warn2("SCOPE", "范围", "缺少可确认的区域名，未创建虚构容器");
+        continue;
+      }
+      const rowRoles = rows4.filter((r) => r.name && body.includes(r.name)).map((r) => r.role || roleHints.find(([re]) => re.test(r.name))?.[1] || "");
+      const hint = /海域|群岛|大洋/.test(areaName) || rowRoles.some((r) => ["reef", "island", "anchorage"].includes(r)) ? "ocean" : /山地|山脉|山谷|雪山/.test(areaName) || rowRoles.includes("summit") ? "mountain" : /原野|荒野|草原|森林/.test(areaName) || rowRoles.some((r) => ["forest", "camp", "lake"].includes(r)) ? "wilderness" : "";
+      const city2 = lookup(cities, env);
+      const form = lookup(forms, clean(d.形态 ?? d.form));
+      const urbanName = /(城|镇|府|市|村|街区)$/.test(areaName);
+      const biome = lookup(biomes, env) || (!root && !city2 && !form && !env && !urbanName ? hint : "");
+      const regional = root ? ["region", "natural"].includes(root.kind) : !!biome;
+      if (regional && (city2 || form) || !regional && biome || !root && !biome && !city2 && !form && (!urbanName || env)) {
+        warn2("ENVIRONMENT", "环境", "环境不明确或与已有范围冲突，保留旧图");
+        continue;
+      }
+      if (!root) {
+        if (!rows4.some((r) => r.name && r.name !== scope && body.includes(r.name))) {
+          warn2("EMPTY", "地点", "未找到正文中可登记的地点");
+          continue;
+        }
+        root = { ref: allocate(), actor: false, name: scope, kind: regional ? "region" : city2 || "city", aliases: [] };
+        entities.push(root);
+        emit2({ op: "location.upsert", ref: root.ref, source, data: { name: scope, kind: root.kind } });
+      }
+      const scope_ref = root.ref;
+      const cue = (kind, fields) => emit2({ op: "map.cue", source, data: { kind, scope_ref, ...fields } });
+      if (biome) cue("biome", { value: biome });
+      const local = () => entities.filter((e) => !e.actor && e.parent === scope_ref && !e.mobile);
+      const byRole = /* @__PURE__ */ new Map();
+      const existingScope = ctx.refs.find((r) => r.alias === scope_ref);
+      if (existingScope) {
+        const map = ctx.tables.selectWhere("maps", { branch_id: ctx.branch, container_location_id: existingScope.id, status: "active" }, 2);
+        if (map.length === 1) for (const entry of list2(record2(map[0].frame_json).atlasStoryCuesV1)) {
+          const c = record2(record2(entry).cue);
+          if (c.kind !== "role") continue;
+          const ref2 = ctx.refs.find((r) => r.id === c.place_ref);
+          if (ref2) byRole.set(ref2.alias, clean(c.value));
+        }
+      }
+      const newRoles = /* @__PURE__ */ new Set();
+      for (const [i, row3] of rows4.entries()) {
+        const { name, type } = row3, path = "地点[" + i + "]";
+        if (!name || same2(root, name)) {
+          warn2("PLACE", path, "空地点或自引用");
+          continue;
+        }
+        let e = resolve2(name);
+        if (!e) {
+          if (!body.includes(name) || entities.some((x) => !x.actor && same2(x, name))) {
+            warn2("PLACE", path, "地点缺少正文依据、同名或不在当前范围");
+            continue;
+          }
+          e = { ref: allocate(), name, actor: false, kind: regional ? "natural" : "other", parent: scope_ref, aliases: [] };
+          entities.push(e);
+          emit2({ op: "location.upsert", ref: e.ref, source, data: { name, kind: e.kind, parent_ref: scope_ref } });
+        }
+        const role = row3.role || (!type && e.ref.startsWith("new:") ? roleHints.find(([re]) => re.test(name))?.[1] : "");
+        if (!role) {
+          if (type) warn2("ROLE", path, "未知类型，仅保留地点");
+          continue;
+        }
+        if (newRoles.has(e.ref) && byRole.get(e.ref) !== role) {
+          warn2("ROLE", path, "同一地点类型冲突");
+          continue;
+        }
+        byRole.set(e.ref, role);
+        newRoles.add(e.ref);
+        cue("role", { place_ref: e.ref, value: role });
+      }
+      if (form) {
+        const hub = resolve2(clean(d.中心));
+        cue("form", { value: form, ...form === "radial" && hub ? { place_ref: hub.ref } : {} });
+      }
+      for (const [i, raw] of [...list2(d.关系 ?? d.relations), ...list2(d.通路 ?? d.links)].entries()) {
+        const obj = record2(raw);
+        const [left, predicate, right] = Array.isArray(raw) ? raw : [obj.起点 ?? obj.from, obj.关系 ?? obj.type, obj.终点 ?? obj.to];
+        const path = "关系[" + i + "]", a = resolve2(clean(left)), b = resolve2(clean(right));
+        if (!a || !b || a === b) {
+          warn2("ENDPOINT", path, "关系端点未知、同名或重复");
+          continue;
+        }
+        const label2 = clean(predicate);
+        const link = lookup(links, label2);
+        const direction = lookup(axes, label2.replace(/^以?([东西南北])(?:方|面|边|侧)?$/, "$1"));
+        if (link && regional) {
+          if (biome && link !== "blocked" && biome === "ocean" !== (link === "sea_lane")) {
+            warn2("LINK", path, "通路类型与区域环境不符");
+            continue;
+          }
+          cue("link", { value: link, from_ref: a.ref, to_ref: b.ref });
+        } else if (direction && !(regional && direction === "opposite") && (direction !== "on" || regional && (!biome || biome === "ocean") && byRole.get(b.ref) === "island" && ["harbor", "pier", "camp", "lighthouse", "ruins", "venue"].includes(byRole.get(a.ref) ?? "venue"))) {
+          cue("relative", { value: direction, place_ref: a.ref, other_ref: b.ref });
+        } else warn2("RELATION", path, "未知或不适用的关系，未生成连线");
+      }
+      for (const [i, row3] of list2(d.人物 ?? d.actors).entries()) {
+        const path = "人物[" + i + "]";
+        const [name, at, goal] = list2(row3).map(clean);
+        const person = entities.filter((e) => e.actor && same2(e, name));
+        const here = resolve2(at);
+        if (!name || !here || person.length > 1 || !person.length && !body.includes(name)) {
+          warn2("ACTOR", path, "人物或当前位置无法确认");
+          continue;
+        }
+        let actor = person[0];
+        if (!actor) {
+          const hero = clean(d.主角) === name && !entities.some((e) => e.hero);
+          actor = { name, actor: true, hero, aliases: [], ref: allocate(), kind: "character" };
+          entities.push(actor);
+          emit2({ op: "character.upsert", ref: actor.ref, source, data: { name, importance_reason: hero ? "当前主角" : "本轮正文明确定位的人物", location_ref: here.ref, ...hero ? { role: "protagonist" } : {} } });
+        } else if (!actor.ref.startsWith("new:")) {
+          emit2({ op: "character.upsert", ref: actor.ref, source, data: { location_ref: here.ref } });
+        }
+        const target2 = resolve2(goal);
+        if (goal && !target2) warn2("TARGET", path, "计划目标不明确，仅保留当前位置");
+        if (target2 && target2 !== here) cue("intent", { actor_ref: actor.ref, to_ref: target2.ref });
+      }
+    }
+    return output;
+  }
+
   // src/atlas-ops-parser.ts
   init_define_ATLAS_BUILD_INFO();
   var UTF8_ENCODER = new TextEncoder();
@@ -24431,7 +25006,7 @@ ${entry.text}`.toLowerCase();
     if (flat.length <= limit) return flat;
     return `${flat.slice(0, limit - 1)}…`;
   }
-  function sha256Hex2(text13) {
+  function sha256Hex3(text13) {
     return stableHexHash(text13);
   }
   function findJsonValueEnd(text13, start) {
@@ -24704,7 +25279,7 @@ ${entry.text}`.toLowerCase();
         )
       );
     }
-    const rawHash = sha256Hex2(candidate.raw);
+    const rawHash = sha256Hex3(candidate.raw);
     const opId = `op_${index}_${rawHash.slice(0, 8)}`;
     return { kind: "op", parsed: { opId, line: candidate.line, rawHash, value: modelOp } };
   }
@@ -24849,6 +25424,9 @@ ${entry.text}`.toLowerCase();
         incomplete = true;
         continue;
       }
+      if (ctx.phase === "observe" && ctx.acceptSketch && isPlainObject12(value) && !Object.hasOwn(value, "op") && (Array.isArray(value.地点) || Array.isArray(value.places) || typeof (value.范围 ?? value.区域 ?? value.scope) === "string" && [value.关系, value.relations, value.通路, value.links, value.人物, value.actors].some(Array.isArray)) && Object.keys(value).every((k) => ["范围", "区域", "环境", "形态", "中心", "地点", "关系", "通路", "主角", "人物", "scope", "biome", "form", "places", "relations", "links", "actors"].includes(k))) {
+        value = { op: "map.sketch", data: value };
+      }
       const built = buildOperation(value, candidate, operations.length, issues);
       if (built.kind === "error") {
         incomplete = true;
@@ -24944,7 +25522,7 @@ ${entry.text}`.toLowerCase();
   function rotr322(value, bits) {
     return (value >>> bits | value << 32 - bits) >>> 0;
   }
-  function sha256Hex3(text13) {
+  function sha256Hex4(text13) {
     const message = new TextEncoder().encode(text13);
     const paddedLength = (message.length + 8 >> 6) + 1 << 6;
     const buffer = new Uint8Array(paddedLength);
@@ -25069,14 +25647,14 @@ ${entry.text}`.toLowerCase();
     return `${JSON.stringify(value)} ｜ ticket=${ticket.ticket} originalOpId=${ticket.originalOpId} ｜ 允许操作：${ticket.allowedOps.length > 0 ? ticket.allowedOps.join(", ") : "（无）"} ｜ 错误：${JSON.stringify(errors)}`;
   }
   function buildRepairBatch(failed, ctx) {
-    const list3 = Array.isArray(failed) ? failed : [];
-    const batchId = sha256Hex3(list3.map((entry) => entry?.op?.opId ?? "").join("\0")).slice(0, 16);
-    if (list3.length === 0) {
+    const list4 = Array.isArray(failed) ? failed : [];
+    const batchId = sha256Hex4(list4.map((entry) => entry?.op?.opId ?? "").join("\0")).slice(0, 16);
+    if (list4.length === 0) {
       return { batchId, tickets: [], issues: [], promptLines: [] };
     }
     const tickets = [];
     const ticketLines = [];
-    list3.forEach((entry, index) => {
+    list4.forEach((entry, index) => {
       const ticket = {
         ticket: `R${index + 1}`,
         originalOpId: entry?.op?.opId ?? "",
@@ -25091,7 +25669,7 @@ ${entry.text}`.toLowerCase();
       tickets.push(ticket);
       ticketLines.push(renderTicketLine(ticket, entry?.op));
     });
-    const corrections = creationCorrections(list3.map((entry) => entry.op), tickets);
+    const corrections = creationCorrections(list4.map((entry) => entry.op), tickets);
     const relatedObjects = tickets.map((ticket) => {
       const rows4 = ticket.originalReadSet.map((row3) => `${row3.table}:${row3.rowId}`);
       return rows4.length > 0 ? `${ticket.ticket}=${rows4.join(",")}` : "";
@@ -25289,87 +25867,6 @@ ${entry.text}`.toLowerCase();
 
   // src/atlas-db-outbox.ts
   init_define_ATLAS_BUILD_INFO();
-
-  // src/atlas-db-envelope.ts
-  init_define_ATLAS_BUILD_INFO();
-  var B64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  function bytesToBase64(bytes2) {
-    const B = globalThis.Buffer;
-    if (typeof B !== "undefined") {
-      return B.from(bytes2).toString("base64");
-    }
-    let out = "";
-    for (let i = 0; i < bytes2.length; i += 3) {
-      const b0 = bytes2[i];
-      const b1 = i + 1 < bytes2.length ? bytes2[i + 1] : 0;
-      const b2 = i + 2 < bytes2.length ? bytes2[i + 2] : 0;
-      out += B64_ALPHABET[b0 >> 2];
-      out += B64_ALPHABET[(b0 & 3) << 4 | b1 >> 4];
-      out += i + 1 < bytes2.length ? B64_ALPHABET[(b1 & 15) << 2 | b2 >> 6] : "=";
-      out += i + 2 < bytes2.length ? B64_ALPHABET[b2 & 63] : "=";
-    }
-    return out;
-  }
-  var HEX = "0123456789abcdef";
-  function toHex(bytes2) {
-    let out = "";
-    for (const b of bytes2) out += HEX[b >> 4] + HEX[b & 15];
-    return out;
-  }
-  function utf8Bytes3(text13) {
-    return new TextEncoder().encode(text13);
-  }
-  function sha256HexSync(bytes2) {
-    if (typeof bytes2 === "string") return stableHexHash(bytes2);
-    let text13 = "";
-    for (const b of bytes2) text13 += String.fromCharCode(b);
-    return stableHexHash(text13);
-  }
-  async function sha256Hex4(bytes2) {
-    const data = typeof bytes2 === "string" ? utf8Bytes3(bytes2) : bytes2;
-    const subtle = globalThis.crypto?.subtle;
-    if (subtle) {
-      const digestInput = new Uint8Array(data.length);
-      digestInput.set(data);
-      const digest = await subtle.digest("SHA-256", digestInput);
-      return toHex(new Uint8Array(digest));
-    }
-    return sha256HexAsyncNode(data);
-  }
-  async function sha256HexAsyncNode(data) {
-    return sha256HexSync(data);
-  }
-  async function encodeSnapshot(bytes2, identity) {
-    if (!(bytes2 instanceof Uint8Array)) {
-      throw new AtlasDbError("ENVELOPE_BYTES_REQUIRED", "encodeSnapshot 需要 Uint8Array（不能把导出结果 JSON.stringify 成数字对象）", {
-        received: typeof bytes2
-      });
-    }
-    const schemaVersion = identity.schemaVersion ?? ATLAS_SCHEMA_VERSION;
-    if (schemaVersion !== ATLAS_SCHEMA_VERSION) {
-      throw new AtlasDbError("ENVELOPE_SCHEMA_UNSUPPORTED", `拒绝生成 schema_version=${schemaVersion} 的存档（本实现为 ${ATLAS_SCHEMA_VERSION}）`, {
-        schemaVersion,
-        supported: ATLAS_SCHEMA_VERSION
-      });
-    }
-    const sha = await sha256Hex4(bytes2);
-    return {
-      format: "atlas-sqlite",
-      storage_version: 1,
-      chat_uid: identity.chatUid,
-      world_uid: identity.worldUid,
-      storage_revision: identity.storageRevision,
-      active_branch_id: identity.activeBranchId,
-      schema_version: schemaVersion,
-      encoding: "sqlite-base64",
-      byte_length: bytes2.length,
-      sha256: sha,
-      data: bytesToBase64(bytes2),
-      assets: identity.assets ?? []
-    };
-  }
-
-  // src/atlas-db-outbox.ts
   function enqueueProjectionSync(db, input) {
     const issues = [];
     const idempotencyKey = `${input.branchId}:${input.projectionScope}:${input.targetRevision}:${input.payloadHash}`;
@@ -26201,21 +26698,21 @@ ${entry.text}`.toLowerCase();
   // src/atlas-response-metrics.ts
   init_define_ATLAS_BUILD_INFO();
   var NON_NEGATIVE = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
-  function summarizeTransportTiming(records) {
+  function summarizeTransportTiming(records2) {
     let transportsWithHeaders = 0;
     let transportsWithBody = 0;
     let singleRequestLogicalMs = 0;
     let transportsCoveringRetry = 0;
     let retryCoveringLogicalMs = 0;
-    for (const record3 of records ?? []) {
-      if (NON_NEGATIVE(record3?.headersMs)) transportsWithHeaders += 1;
-      if (NON_NEGATIVE(record3?.bodyMs)) transportsWithBody += 1;
-      if (!NON_NEGATIVE(record3?.logicalDurationMs)) continue;
-      if (record3.durationIncludesCompatibilityRetry === true) {
+    for (const record4 of records2 ?? []) {
+      if (NON_NEGATIVE(record4?.headersMs)) transportsWithHeaders += 1;
+      if (NON_NEGATIVE(record4?.bodyMs)) transportsWithBody += 1;
+      if (!NON_NEGATIVE(record4?.logicalDurationMs)) continue;
+      if (record4.durationIncludesCompatibilityRetry === true) {
         transportsCoveringRetry += 1;
-        retryCoveringLogicalMs += record3.logicalDurationMs;
+        retryCoveringLogicalMs += record4.logicalDurationMs;
       } else {
-        singleRequestLogicalMs += record3.logicalDurationMs;
+        singleRequestLogicalMs += record4.logicalDurationMs;
       }
     }
     return {
@@ -26425,13 +26922,13 @@ ${entry.text}`.toLowerCase();
         else windows.set(key, [turn]);
       }
     }
-    const byFloor = [...floors.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([floorRef, list3]) => {
-      const summary = summarizeTurnTransports(list3);
-      return { floorRef, turns: list3.length, transports: summary.transports, transportsLowerBound: summary.transportsLowerBound };
+    const byFloor = [...floors.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([floorRef, list4]) => {
+      const summary = summarizeTurnTransports(list4);
+      return { floorRef, turns: list4.length, transports: summary.transports, transportsLowerBound: summary.transportsLowerBound };
     });
-    const byWindow = [...windows.entries()].map(([, list3]) => {
-      const summary = summarizeTurnTransports(list3);
-      return { ...list3[0].jobRef ? { jobRef: list3[0].jobRef } : {}, windowSequence: list3[0].windowSequence, turns: list3.length, transports: summary.transports, transportsLowerBound: summary.transportsLowerBound };
+    const byWindow = [...windows.entries()].map(([, list4]) => {
+      const summary = summarizeTurnTransports(list4);
+      return { ...list4[0].jobRef ? { jobRef: list4[0].jobRef } : {}, windowSequence: list4[0].windowSequence, turns: list4.length, transports: summary.transports, transportsLowerBound: summary.transportsLowerBound };
     }).sort((a, b) => (a.jobRef ?? "").localeCompare(b.jobRef ?? "") || a.windowSequence - b.windowSequence);
     return { byFloor, byWindow, overall: summarizeTurnTransports(rows4), floorAndWindowTotalsAreIndependent: false };
   }
@@ -26476,7 +26973,7 @@ ${entry.text}`.toLowerCase();
 
   // src/atlas-turn-analysis-view.ts
   var object3 = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
-  var list2 = (value) => Array.isArray(value) ? value.map(object3) : [];
+  var list3 = (value) => Array.isArray(value) ? value.map(object3) : [];
   function json(value) {
     try {
       return typeof value === "string" ? JSON.parse(value) : value;
@@ -26577,10 +27074,10 @@ ${entry.text}`.toLowerCase();
     const jobsByOriginFloor = /* @__PURE__ */ new Map();
     for (const job of jobs) if (job.originFloorId) jobsByOriginFloor.set(job.originFloorId, job);
     const items = page.map((row3) => {
-      const receipt = object3(json(row3.receipt_json)), attempts = list2(json(row3.attempts_json));
+      const receipt = object3(json(row3.receipt_json)), attempts = list3(json(row3.attempts_json));
       const audit = sanitizeModelCallAudit(receipt.requestAudit), plan = safePlan(receipt.requestPlan);
       const scoped = atlasDiagnosticContext({ chatUid: ctx.chatId, branchId: ctx.branchId, hostMessageUid: row3.host_message_uid, variantKey: row3.host_variant_key });
-      const issues = list2(receipt.issues).map((issue28) => {
+      const issues = list3(receipt.issues).map((issue28) => {
         const path = typeof issue28.path === "string" ? issue28.path : "";
         const mapKey = /^\$\.maps\.([^.\[\]]+)/.exec(path)?.[1];
         const schemaPath = mapKey ? path.replace(`$.maps.${mapKey}`, "$.maps[*]") : path;
@@ -26594,7 +27091,7 @@ ${entry.text}`.toLowerCase();
           ...safe?.details?.schemaPath ? { schemaPath: safe.details.schemaPath } : {}
         };
       });
-      const groups2 = list2(receipt.groups);
+      const groups2 = list3(receipt.groups);
       const countSource = audit ? "transport-journal" : plan ? "work-budget" : "unknown";
       const recordedModelTransports = audit?.transports ?? plan?.usage.transports ?? null;
       const calls = audit?.calls ?? [];
@@ -27197,9 +27694,9 @@ ${entry.text}`.toLowerCase();
     if (value === null || value === void 0) return "";
     return String(value).trim();
   }
-  function pick2(values, raw, fallback) {
+  function pick2(values2, raw, fallback) {
     const value = text4(raw).toLowerCase();
-    return values.includes(value) ? value : fallback;
+    return values2.includes(value) ? value : fallback;
   }
   function finitePositive2(value) {
     return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
@@ -27879,9 +28376,9 @@ ${entry.text}`.toLowerCase();
     const layout = scene["layout"];
     const rows4 = [];
     for (const key of ["furniture", "groups", "doors", "windows", "walls"]) {
-      const list3 = layout[key];
-      if (Array.isArray(list3)) {
-        for (const entry of list3) if (object5(entry)) rows4.push(entry);
+      const list4 = layout[key];
+      if (Array.isArray(list4)) {
+        for (const entry of list4) if (object5(entry)) rows4.push(entry);
       }
     }
     const suffix = localId.slice(localId.lastIndexOf(":furn:") + 6);
@@ -28246,10 +28743,10 @@ ${entry.text}`.toLowerCase();
             sql += " AND subject_entity_id = ?";
             params.push(subject);
           }
-          const place = str9(body.place_ref);
-          if (place) {
+          const place2 = str9(body.place_ref);
+          if (place2) {
             sql += " AND location_id = ?";
-            params.push(place);
+            params.push(place2);
           }
           sql += " ORDER BY COALESCE(occurred_at_s, scheduled_start_s) LIMIT 1";
           const rows4 = queryBound(world3.db, sql, params);
@@ -29444,17 +29941,17 @@ ${entry.text}`.toLowerCase();
       if (sourceEntity === null && sourceLocation === null && scopeEntities.length === 0 && scopeLocations.length === 0) continue;
       const recipient = str11(channel.recipient_entity_id) ?? str11(channel.owner_entity_id);
       if (requirements && !evaluateCondition(world3, requirements, { clockS: untilS, actorId: recipient }).ok) continue;
-      const place = sourceLocation ?? scopeLocations[0] ?? null;
+      const place2 = sourceLocation ?? scopeLocations[0] ?? null;
       if (recipient && sourceEntity) explicitVisible.add(`${recipient}|${sourceEntity}`);
-      if (recipient && place) explicitVisible.add(`${recipient}|${place}`);
-      if (recipient && (sourceEntity || place)) {
+      if (recipient && place2) explicitVisible.add(`${recipient}|${place2}`);
+      if (recipient && (sourceEntity || place2)) {
         const atS = Math.max(fromS, num7(channel.valid_from_s) ?? fromS);
         opportunities.push({
-          id: opportunityId({ kind: "channel", subjectId: channelId, receiverEntityId: recipient, locationId: place, anchorS: atS }),
+          id: opportunityId({ kind: "channel", subjectId: channelId, receiverEntityId: recipient, locationId: place2, anchorS: atS }),
           kind: "channel",
           receiverEntityId: recipient,
           informationId: null,
-          locationId: place,
+          locationId: place2,
           atS,
           requiresDwellS: 0,
           basis: {
@@ -29473,11 +29970,11 @@ ${entry.text}`.toLowerCase();
         if (recipient && recipient !== entityId) explicitVisible.add(`${recipient}|${entityId}`);
         const atS = Math.max(fromS, num7(channel.valid_from_s) ?? fromS);
         opportunities.push({
-          id: opportunityId({ kind: "channel", subjectId: `${channelId}:${entityId}`, receiverEntityId: recipient, locationId: place, anchorS: atS }),
+          id: opportunityId({ kind: "channel", subjectId: `${channelId}:${entityId}`, receiverEntityId: recipient, locationId: place2, anchorS: atS }),
           kind: "channel",
           receiverEntityId: recipient,
           informationId: null,
-          locationId: place,
+          locationId: place2,
           atS,
           requiresDwellS: 0,
           basis: { channelId, channelKind: String(channel.kind ?? "other"), watchedEntityId: entityId, reason: "channel_scope" }
@@ -29873,9 +30370,9 @@ ${entry.text}`.toLowerCase();
   }
   function documentMapId(doc) {
     if (!doc || typeof doc !== "object") return null;
-    const record3 = doc;
-    const layout = record3.layout && typeof record3.layout === "object" ? record3.layout : null;
-    for (const candidate of [record3.mapId, record3.map_id, layout?.mapId]) {
+    const record4 = doc;
+    const layout = record4.layout && typeof record4.layout === "object" ? record4.layout : null;
+    for (const candidate of [record4.mapId, record4.map_id, layout?.mapId]) {
       if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
     }
     return null;
@@ -29974,17 +30471,17 @@ ${entry.text}`.toLowerCase();
   function rows2(ctx, table, where = "", params = [], limit = 500) {
     const hasBranch = table !== "branches" && table !== "turns" && table !== "turn_changes" && table !== "sync_outbox";
     const clauses = [];
-    const values = [];
+    const values2 = [];
     if (hasBranch) {
       clauses.push("branch_id = ?");
-      values.push(ctx.branchId);
+      values2.push(ctx.branchId);
     }
     if (where) {
       clauses.push(where);
-      values.push(...params);
+      values2.push(...params);
     }
     const sql = `SELECT * FROM ${table}${clauses.length ? ` WHERE ${clauses.join(" AND ")}` : ""} LIMIT ${Math.max(1, Math.min(2e3, limit))}`;
-    return queryBound(ctx.db, sql, values).map((raw) => {
+    return queryBound(ctx.db, sql, values2).map((raw) => {
       const decoded2 = decodeRow(table, raw, { allowExtra: true });
       return decoded2.ok ? decoded2.row : raw;
     });
@@ -29998,16 +30495,16 @@ ${entry.text}`.toLowerCase();
     let afterId = null;
     for (let guard = 0; guard < 1e4; guard += 1) {
       const clauses = ["branch_id = ?"];
-      const values = [ctx.branchId];
+      const values2 = [ctx.branchId];
       if (where) {
         clauses.push(where);
-        values.push(...params);
+        values2.push(...params);
       }
       if (afterId !== null) {
         clauses.push("id > ?");
-        values.push(afterId);
+        values2.push(afterId);
       }
-      const page = queryBound(ctx.db, `SELECT * FROM ${table} WHERE ${clauses.join(" AND ")} ORDER BY id ASC LIMIT 500`, values);
+      const page = queryBound(ctx.db, `SELECT * FROM ${table} WHERE ${clauses.join(" AND ")} ORDER BY id ASC LIMIT 500`, values2);
       if (!page.length) return result;
       for (const raw of page) {
         const id2 = String(raw.id ?? "");
@@ -30243,6 +30740,7 @@ ${entry.text}`.toLowerCase();
         kind: String(map.kind ?? "world"),
         containerLocationId: map.container_location_id ? String(map.container_location_id) : null,
         containerLocationKind: container && (ctx.viewMode !== "pov" || visibility.visible("location", String(container.id))) ? String(container.kind) : null,
+        ...((cues) => cues.length ? { storyCues: cues } : {})(visibleCues(map.frame_json, map.container_location_id, ctx.viewMode === "pov", (kind, id2) => visibility.visible(kind, id2))),
         ...(function navigation2() {
           const resolved = resolveNavigation(mapId);
           return {
@@ -30813,30 +31311,36 @@ ${entry.text}`.toLowerCase();
       "l.status AS status",
       `${source.locationExpr} AS location_id`,
       `${source.mapExpr} AS map_id`,
-      ...source.kind === "location" ? ["l.kind AS location_kind", "l.mobility AS mobility", "l.anchor_location_id AS anchor_location_id", "l.parent_location_id AS parent_location_id"] : [],
+      ...source.kind === "location" ? [
+        "l.kind AS location_kind",
+        "(SELECT COALESCE(t.committed_revision,t.base_revision,0) FROM turns t WHERE t.id=l.created_turn_id AND t.branch_id=l.branch_id) AS arrival",
+        "l.mobility AS mobility",
+        "l.anchor_location_id AS anchor_location_id",
+        "l.parent_location_id AS parent_location_id"
+      ] : [],
       source.kind === "event" ? "l.secrecy AS secrecy" : `'public' AS secrecy`,
       source.kind === "rumor" ? "l.first_available_at_s AS first_available_at_s" : "0 AS first_available_at_s",
       source.kind === "rumor" ? "l.audience_json AS audience_json" : "NULL AS audience_json",
       source.kind === "rumor" ? "l.information_id AS information_id" : "NULL AS information_id"
     ].join(", ");
     const where = ["l.branch_id = ?", "l.status = ?"];
-    const values = [ctx.branchId, options.status];
+    const values2 = [ctx.branchId, options.status];
     if (options.q) {
       const like = `%${escapeLike(options.q)}%`;
       if (source.aliasCol) {
         where.push(`(${source.nameExpr} LIKE ? ESCAPE '\\' OR ${source.aliasCol} LIKE ? ESCAPE '\\')`);
-        values.push(like, like);
+        values2.push(like, like);
       } else {
         where.push(`${source.nameExpr} LIKE ? ESCAPE '\\'`);
-        values.push(like);
+        values2.push(like);
       }
     }
     if (options.cursor) {
       where.push(`(${source.nameExpr} > ? OR (${source.nameExpr} = ? AND l.id > ?))`);
-      values.push(options.cursor.name, options.cursor.name, options.cursor.id);
+      values2.push(options.cursor.name, options.cursor.name, options.cursor.id);
     }
     const sql = `SELECT ${cols2} FROM ${source.table} AS l WHERE ${where.join(" AND ")} ORDER BY ${source.nameExpr} ASC, l.id ASC LIMIT ${options.window}`;
-    return queryBound(db, sql, values);
+    return queryBound(db, sql, values2);
   }
   function parseAudienceAllows(audienceJson, povId) {
     let doc = audienceJson;
@@ -30847,9 +31351,9 @@ ${entry.text}`.toLowerCase();
         return false;
       }
     }
-    const record3 = doc ?? {};
-    if (record3.access === "public") return true;
-    const listed = [record3.characterIds, record3.characters, record3.audience].find(Array.isArray);
+    const record4 = doc ?? {};
+    if (record4.access === "public") return true;
+    const listed = [record4.characterIds, record4.characters, record4.audience].find(Array.isArray);
     if (!Array.isArray(listed)) return false;
     return listed.some((entry) => String(entry) === String(povId ?? ""));
   }
@@ -30933,7 +31437,7 @@ ${entry.text}`.toLowerCase();
             mapId: row3.map_id === null || row3.map_id === void 0 ? null : String(row3.map_id),
             summary: summaryText(row3.summary),
             status: String(row3.status ?? ""),
-            ...kind === "location" ? { locationKind: String(row3.location_kind ?? ""), mobility: String(row3.mobility ?? "fixed"), anchorLocationId: row3.anchor_location_id == null ? null : String(row3.anchor_location_id), parentLocationId: row3.parent_location_id == null || isPov && !visibility.knownLocations.has(String(row3.parent_location_id)) ? null : String(row3.parent_location_id) } : {}
+            ...kind === "location" ? { arrival: Number(row3.arrival ?? 0), locationKind: String(row3.location_kind ?? ""), mobility: String(row3.mobility ?? "fixed"), anchorLocationId: row3.anchor_location_id == null ? null : String(row3.anchor_location_id), parentLocationId: row3.parent_location_id == null || isPov && !visibility.knownLocations.has(String(row3.parent_location_id)) ? null : String(row3.parent_location_id) } : {}
           });
           if (items.length >= limit) {
             reachedLimit = true;
@@ -31276,7 +31780,7 @@ ${entry.text}`.toLowerCase();
   init_define_ATLAS_BUILD_INFO();
   var PLAIN2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   var TEXT2 = (value) => typeof value === "string" && value.length > 0 ? value : "";
-  var sortedUnique = (values) => [...new Set(values)].filter((id2) => id2.length > 0).sort();
+  var sortedUnique = (values2) => [...new Set(values2)].filter((id2) => id2.length > 0).sort();
   function issue23(code, path, message, severity = "warning", extra = {}) {
     return { code, path, message, severity, retryable: false, ...extra };
   }
@@ -31639,12 +32143,12 @@ ${entry.text}`.toLowerCase();
       // 玩家与作者的差别在**字段披露**（后台想法/出处），不在几何完整性（P08 §14.1）。
       viewMode: ctx.viewMode === "pov" ? "pov" : "author"
     };
-    const names = {};
+    const names2 = {};
     for (const item of mapView.items) {
       const points = Array.isArray(item.points) ? item.points : [];
-      for (const point of points) names[String(point.entityId)] = String(point.name ?? "");
+      for (const point of points) names2[String(point.entityId)] = String(point.name ?? "");
       const coarse = Array.isArray(item.coarseList) ? item.coarseList : [];
-      for (const entry of coarse) names[String(entry.entityId)] = String(entry.name ?? "");
+      for (const entry of coarse) names2[String(entry.entityId)] = String(entry.name ?? "");
     }
     const items = [];
     for (const viewItem of viewItems) {
@@ -31686,7 +32190,7 @@ ${entry.text}`.toLowerCase();
           visibleLocations: [...visibility.knownLocations],
           visibleCharacters: [...visibility.visibleCharacters],
           visibleItems: [...visibility.visibleItems],
-          names
+          names: names2
         });
         if (filtered.ok && filtered.scene) {
           scene = filtered.scene;
@@ -31968,9 +32472,9 @@ ${entry.text}`.toLowerCase();
     if (value === void 0) return "undefined";
     if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "undefined";
     if (Array.isArray(value)) return `[${value.map(canonicalValue).join(",")}]`;
-    const record3 = value;
-    const keys = Object.keys(record3).filter((k) => record3[k] !== void 0).sort();
-    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalValue(record3[k])}`).join(",")}}`;
+    const record4 = value;
+    const keys = Object.keys(record4).filter((k) => record4[k] !== void 0).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalValue(record4[k])}`).join(",")}}`;
   }
   function canonicalRow(row3) {
     if (row3 === null || row3 === void 0) return "null";
@@ -32279,20 +32783,20 @@ ${entry.text}`.toLowerCase();
         }
         const participants = parseList(after.participants_json);
         const locationId = str13(after.location_id) || null;
-        const links = [];
-        if (locationId) links.push({ kind: "location", id: locationId, label: labelOf(locationId) });
+        const links2 = [];
+        if (locationId) links2.push({ kind: "location", id: locationId, label: labelOf(locationId) });
         for (const p of participants) {
           const id2 = str13(p.entity_id);
           if (!id2 || id2 === locationId) continue;
-          links.push({
+          links2.push({
             kind: options.entityKindById?.[id2] ?? "character",
             id: id2,
             label: str13(p.role) && str13(p.role) !== "participant" ? str13(p.role) : labelOf(id2)
           });
         }
         const subjectId = str13(after.subject_entity_id);
-        if (subjectId && !links.some((l) => l.id === subjectId)) {
-          links.push({ kind: options.entityKindById?.[subjectId] ?? "character", id: subjectId, label: labelOf(subjectId) });
+        if (subjectId && !links2.some((l) => l.id === subjectId)) {
+          links2.push({ kind: options.entityKindById?.[subjectId] ?? "character", id: subjectId, label: labelOf(subjectId) });
         }
         const ownGroups = new Set(snapshot2.groupIds ?? []);
         const covered = [{ table: "events", rowId: eventId }];
@@ -32323,7 +32827,7 @@ ${entry.text}`.toLowerCase();
           locationId,
           mapId: locationId ? options.mapIdByLocationId?.[locationId] ?? null : null,
           target: { kind: "event", id: eventId },
-          links,
+          links: links2,
           visibility: "background",
           sourceKind,
           factQuality,
@@ -32478,9 +32982,9 @@ ${entry.text}`.toLowerCase();
         }
         if (!flavor) continue;
         const stop = str14(after.stop_location_id) || str14(after.last_reached_location_id) || str14(after.origin_location_id);
-        const links = [];
-        if (destination) links.push({ kind: "location", id: destination, label: destName });
-        if (mover) links.push({ kind: kindOf(mover), id: mover, label: who });
+        const links2 = [];
+        if (destination) links2.push({ kind: "location", id: destination, label: destName });
+        if (mover) links2.push({ kind: kindOf(mover), id: mover, label: who });
         emit(snapshot2.rowId, {
           flavor,
           category: "journey",
@@ -32488,7 +32992,7 @@ ${entry.text}`.toLowerCase();
           summary,
           target: { kind: "journey", id: snapshot2.rowId },
           locationId: flavor === "arrive" ? destination || null : stop || positionLocation(after),
-          links,
+          links: links2,
           visibility: "background",
           factQuality: finite5(after.arrived_at_s) || !started ? "confirmed" : "inferred",
           sourceKind: "simulation"
@@ -32510,9 +33014,9 @@ ${entry.text}`.toLowerCase();
         const who = labelOf(actor);
         const kindLabel = ACTION_KINDS[str14(after.kind)] ?? ACTION_KINDS.act;
         const what = str14(after.title) || str14(after.intent) || kindLabel;
-        const links = [];
-        if (actor) links.push({ kind: kindOf(actor), id: actor, label: who });
-        if (str14(after.target_location_id)) links.push({ kind: "location", id: str14(after.target_location_id), label: labelOf(str14(after.target_location_id)) });
+        const links2 = [];
+        if (actor) links2.push({ kind: kindOf(actor), id: actor, label: who });
+        if (str14(after.target_location_id)) links2.push({ kind: "location", id: str14(after.target_location_id), label: labelOf(str14(after.target_location_id)) });
         emit(snapshot2.rowId, {
           flavor: `action-${status}`,
           category: "action",
@@ -32520,7 +33024,7 @@ ${entry.text}`.toLowerCase();
           summary: str14(after.result_event_id) ? `${verb}「${what}」，并由此产生了一个后续事件。` : `${who}的${kindLabel}「${what}」已${verb}。`,
           target: { kind: "action", id: snapshot2.rowId },
           locationId: str14(after.target_location_id) || null,
-          links,
+          links: links2,
           visibility: "background",
           factQuality: "confirmed",
           sourceKind: "simulation"
@@ -32562,9 +33066,9 @@ ${entry.text}`.toLowerCase();
           flavor ||= "quantity";
           parts.push(`数量 ${prevQty} → ${qty}`);
         }
-        const links = [];
-        if (holder) links.push({ kind: "character", id: holder, label: labelOf(holder) });
-        if (location) links.push({ kind: "location", id: location, label: labelOf(location) });
+        const links2 = [];
+        if (holder) links2.push({ kind: "character", id: holder, label: labelOf(holder) });
+        if (location) links2.push({ kind: "location", id: location, label: labelOf(location) });
         emit(snapshot2.rowId, {
           flavor: `item-${flavor}`,
           category: "item",
@@ -32572,7 +33076,7 @@ ${entry.text}`.toLowerCase();
           summary: `${name}${parts.length ? "：" + parts.join("；") : ""}。`,
           target: { kind: "item", id: snapshot2.rowId },
           locationId: location || null,
-          links,
+          links: links2,
           visibility: "background",
           factQuality: "confirmed",
           sourceKind: "simulation"
@@ -32626,17 +33130,17 @@ ${entry.text}`.toLowerCase();
         const after = asRow3(snapshot2.after);
         if (after === null || asRow3(snapshot2.before) !== null) continue;
         const informationId = str14(after.information_id);
-        const record3 = info[informationId];
-        if (!record3 || str14(record3.kind) !== "observation") continue;
-        const subject = str14(record3.subject_entity_id);
-        const origin = str14(record3.origin_location_id);
+        const record4 = info[informationId];
+        if (!record4 || str14(record4.kind) !== "observation") continue;
+        const subject = str14(record4.subject_entity_id);
+        const origin = str14(record4.origin_location_id);
         const discovered = subject && kindOf(subject) === "location" ? subject : origin && kindOf(origin) === "location" ? origin : "";
         if (!discovered) continue;
         emit(snapshot2.rowId, {
           flavor: "observation",
           category: "discovery",
           title: `发现${labelOf(discovered)}`,
-          summary: str14(record3.content) || `${labelOf(discovered)}第一次被实际观察到。`,
+          summary: str14(record4.content) || `${labelOf(discovered)}第一次被实际观察到。`,
           target: { kind: "location", id: discovered },
           locationId: discovered,
           links: [{ kind: "location", id: discovered, label: labelOf(discovered) }],
@@ -32734,11 +33238,11 @@ ${entry.text}`.toLowerCase();
     }
     const sanitized = author ? items : items.map((item) => {
       const keep = (id2) => item.target?.id === id2 || visible.has(id2) || id2 === povId;
-      const links = item.links.filter((l) => keep(l.id));
+      const links2 = item.links.filter((l) => keep(l.id));
       const locationId = item.locationId && keep(item.locationId) ? item.locationId : null;
       return {
         ...item,
-        links,
+        links: links2,
         locationId,
         mapId: locationId ? item.mapId : null
       };
@@ -33092,9 +33596,9 @@ ${entry.text}`.toLowerCase();
       issues.push(...journal.issues);
       const byTurn = /* @__PURE__ */ new Map();
       for (const entry of journal.entries) {
-        const list3 = byTurn.get(entry.turnId) ?? [];
-        list3.push(entry);
-        byTurn.set(entry.turnId, list3);
+        const list4 = byTurn.get(entry.turnId) ?? [];
+        list4.push(entry);
+        byTurn.set(entry.turnId, list4);
       }
       const historyCache = /* @__PURE__ */ new Map();
       const historyOf = (turnId) => {
@@ -33155,8 +33659,8 @@ ${entry.text}`.toLowerCase();
           if (isPlainObject17(eventRow)) {
             const subject = str15(eventRow.subject_entity_id);
             if (subject) participants.push(subject);
-            const list3 = Array.isArray(eventRow.participants_json) ? eventRow.participants_json : [];
-            for (const p of list3) if (isPlainObject17(p) && str15(p.entity_id)) participants.push(str15(p.entity_id));
+            const list4 = Array.isArray(eventRow.participants_json) ? eventRow.participants_json : [];
+            for (const p of list4) if (isPlainObject17(p) && str15(p.entity_id)) participants.push(str15(p.entity_id));
             const actor = str15(eventRow.subject_entity_id);
             if (actor && !participants.includes(actor)) participants.push(actor);
           }
@@ -33285,9 +33789,9 @@ ${entry.text}`.toLowerCase();
   function maxBound(a, b) {
     return { min: Math.max(a.min, b.min), nominal: Math.max(a.nominal, b.nominal), max: Math.max(a.max, b.max) };
   }
-  function dedupe(values) {
+  function dedupe(values2) {
     const out = [];
-    for (const value of values) if (value !== "" && !out.includes(value)) out.push(value);
+    for (const value of values2) if (value !== "" && !out.includes(value)) out.push(value);
     return out;
   }
   function explicitRef(activity) {
@@ -33855,7 +34359,7 @@ ${entry.text}`.toLowerCase();
   }
   function insertFront(world3, row3) {
     const columns = tableColumnNames("rumor_fronts").filter((column) => Object.prototype.hasOwnProperty.call(row3, column));
-    const values = columns.map((column) => {
+    const values2 = columns.map((column) => {
       const value = row3[column];
       if (value === null || value === void 0) return null;
       if (typeof value === "boolean") return value ? 1 : 0;
@@ -33866,7 +34370,7 @@ ${entry.text}`.toLowerCase();
     runBound(
       world3.db,
       `INSERT INTO rumor_fronts (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")}) ON CONFLICT DO NOTHING`,
-      values
+      values2
     );
   }
   function deliveryAudience(world3, informationId, channelId, sourceFrontId) {
@@ -35048,7 +35552,7 @@ ${entry.text}`.toLowerCase();
 
   // src/atlas-model-attempts.ts
   init_define_ATLAS_BUILD_INFO();
-  function logModelAttempts(port, now, record3) {
+  function logModelAttempts(port, now, record4) {
     return { request: async (request) => {
       const started = now();
       const common = {
@@ -35061,7 +35565,7 @@ ${entry.text}`.toLowerCase();
       };
       try {
         const response = await port.request(request);
-        record3({
+        record4({
           ...common,
           finished_wall_ms: now(),
           http_status: response.httpStatus,
@@ -35072,7 +35576,7 @@ ${entry.text}`.toLowerCase();
         return response;
       } catch (error) {
         const code = error.code;
-        if (code !== "MODEL_BUDGET_EXHAUSTED" && code !== "MODEL_BATCH_DUPLICATE") record3({ ...common, finished_wall_ms: now(), error_code: code, error: error.message });
+        if (code !== "MODEL_BUDGET_EXHAUSTED" && code !== "MODEL_BATCH_DUPLICATE") record4({ ...common, finished_wall_ms: now(), error_code: code, error: error.message });
         throw error;
       }
     } };
@@ -35227,9 +35731,9 @@ ${entry.text}`.toLowerCase();
         const parentKey = location.parent_location_id ? canonicalContainerId(location.parent_location_id) : null;
         const parentMap = parentKey ? byContainer.get(parentKey) : root;
         if (!parentMap) throw new AtlasDbError("REF_UNKNOWN", "父地点没有对应地图", {});
-        const list3 = childrenByMap.get(String(parentMap.id)) ?? [];
-        list3.push(location);
-        childrenByMap.set(String(parentMap.id), list3);
+        const list4 = childrenByMap.get(String(parentMap.id)) ?? [];
+        list4.push(location);
+        childrenByMap.set(String(parentMap.id), list4);
       }
       const frameBlocked = [], fullMapIds = [], blockedMigrations = [], unplacedFrames = [];
       for (const mapId of [...childrenByMap.keys()].sort()) {
@@ -35369,8 +35873,8 @@ ${entry.text}`.toLowerCase();
 
   // src/atlas-spatial-occupants.ts
   init_define_ATLAS_BUILD_INFO();
-  function rows3(list3) {
-    return Array.isArray(list3) ? list3 : [];
+  function rows3(list4) {
+    return Array.isArray(list4) ? list4 : [];
   }
   function plain3(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -35419,9 +35923,9 @@ ${entry.text}`.toLowerCase();
     }
     const groupRoom = /* @__PURE__ */ new Map();
     const groupIds = /* @__PURE__ */ new Set();
-    const collectGroups = (list3) => {
-      if (!Array.isArray(list3)) return;
-      for (const raw of list3) {
+    const collectGroups = (list4) => {
+      if (!Array.isArray(list4)) return;
+      for (const raw of list4) {
         if (!plain3(raw)) continue;
         const id2 = text8(raw.id);
         if (!id2) continue;
@@ -35447,9 +35951,9 @@ ${entry.text}`.toLowerCase();
       }
     }
     const prevActors = /* @__PURE__ */ new Map();
-    const collectActors = (list3) => {
-      if (!Array.isArray(list3)) return;
-      for (const raw of list3) {
+    const collectActors = (list4) => {
+      if (!Array.isArray(list4)) return;
+      for (const raw of list4) {
         if (!plain3(raw)) continue;
         const id2 = text8(raw.id);
         const roomId = text8(raw.roomId);
@@ -35460,9 +35964,9 @@ ${entry.text}`.toLowerCase();
     collectActors(requestSpec.actors);
     collectActors(savedConstraints.actors);
     const prevItems = /* @__PURE__ */ new Map();
-    const collectItems = (list3) => {
-      if (!Array.isArray(list3)) return;
-      for (const raw of list3) {
+    const collectItems = (list4) => {
+      if (!Array.isArray(list4)) return;
+      for (const raw of list4) {
         if (!plain3(raw)) continue;
         const id2 = text8(raw.id);
         const on = text8(raw.on);
@@ -35637,13 +36141,13 @@ ${entry.text}`.toLowerCase();
       const id2 = text8(marker?.id);
       const roomId = text8(marker?.roomId);
       if (!id2 || !roomId) continue;
-      const list3 = byRoom.get(roomId) ?? [];
-      list3.push({ id: id2, roomId, name: text8(marker?.name) || id2, type: "item" });
-      byRoom.set(roomId, list3);
+      const list4 = byRoom.get(roomId) ?? [];
+      list4.push({ id: id2, roomId, name: text8(marker?.name) || id2, type: "item" });
+      byRoom.set(roomId, list4);
     }
     const scene = input.scene;
     const ctx = { mapId: text8(scene?.mapId) || void 0, branchId: text8(scene?.branchId) || void 0 };
-    for (const [roomId, list3] of byRoom) {
+    for (const [roomId, list4] of byRoom) {
       const region = input.regions.get(roomId);
       if (!region || region.length < 3) {
         issues.push(warn("ROOM_REGION_MISSING", `$.layout.rooms[${roomId}]`, "房间没有可通行区，本次不放地面物品", roomId));
@@ -35651,7 +36155,7 @@ ${entry.text}`.toLowerCase();
       }
       const placed = placeMarkers({
         region,
-        markers: list3.map((marker) => ({ id: marker.id, locationId: marker.roomId, name: marker.name })),
+        markers: list4.map((marker) => ({ id: marker.id, locationId: marker.roomId, name: marker.name })),
         obstacles: input.obstacles?.get(roomId) ?? [],
         previous: (input.previous ?? []).filter((p) => text8(p?.locationId) === roomId),
         step: typeof input.step === "number" && input.step > 0 ? input.step : 0.5,
@@ -35990,9 +36494,9 @@ ${entry.text}`.toLowerCase();
       const roomId = roomOfGroup.get(id2);
       const rect = rectOf(group3);
       if (!roomId || !rect) continue;
-      const list3 = obstacles.get(roomId) ?? [];
-      list3.push(rect);
-      obstacles.set(roomId, list3);
+      const list4 = obstacles.get(roomId) ?? [];
+      list4.push(rect);
+      obstacles.set(roomId, list4);
     }
     const placed = placeLooseItems({ scene, markers, regions, obstacles });
     input.issues.push(...placed.issues);
@@ -36171,9 +36675,9 @@ ${entry.text}`.toLowerCase();
     const constraints = plain4(scene) && plain4(scene.constraints) ? scene.constraints : null;
     if (!constraints) return { deletes, pruned, issues };
     const bump2 = (key, id2) => {
-      const list3 = deletes[key] ?? [];
-      list3.push(id2);
-      deletes[key] = list3;
+      const list4 = deletes[key] ?? [];
+      list4.push(id2);
+      deletes[key] = list4;
       pruned.push(id2);
     };
     for (const [key, kind] of Object.entries(SCENE_MEMBER_KIND)) {
@@ -36197,7 +36701,7 @@ ${entry.text}`.toLowerCase();
       }
     }
     if (pruned.length > 0) {
-      const detail = Object.entries(deletes).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([key, list3]) => `${key}:${[...list3].sort().join(",")}`).join(" / ");
+      const detail = Object.entries(deletes).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([key, list4]) => `${key}:${[...list4].sort().join(",")}`).join(" / ");
       issues.push(
         spatialIssue(
           {
@@ -36331,9 +36835,9 @@ ${entry.text}`.toLowerCase();
         if (!plain4(source)) return;
         for (const [key, value] of Object.entries(source)) {
           if (!Array.isArray(value)) continue;
-          const list3 = deletes[key] ?? [];
-          for (const id2 of value) if (typeof id2 === "string" && id2 && !list3.includes(id2)) list3.push(id2);
-          deletes[key] = list3;
+          const list4 = deletes[key] ?? [];
+          for (const id2 of value) if (typeof id2 === "string" && id2 && !list4.includes(id2)) list4.push(id2);
+          deletes[key] = list4;
         }
       };
       mergeDeletes(plain4(spec.deletes) ? spec.deletes : null);
@@ -36833,8 +37337,8 @@ ${entry.text}`.toLowerCase();
   function byId8(left, right) {
     return left < right ? -1 : left > right ? 1 : 0;
   }
-  function uniqueSorted3(values) {
-    return [...new Set(values)].filter((value) => value.length > 0).sort(byId8);
+  function uniqueSorted3(values2) {
+    return [...new Set(values2)].filter((value) => value.length > 0).sort(byId8);
   }
   function branchRootMapId(tables, branchId) {
     const branch = tables.selectOne("branches", branchId, branchId);
@@ -37376,18 +37880,18 @@ ${chunk.text}`;
   }
   function indexExisting(rows4) {
     return rows4.filter((row3) => isPlainObject22(row3) && asId6(row3.id).length > 0).map((row3) => {
-      const names = /* @__PURE__ */ new Set();
+      const names2 = /* @__PURE__ */ new Set();
       const primary = normalizeLocationName(row3.name);
-      if (primary.length > 0) names.add(primary);
+      if (primary.length > 0) names2.add(primary);
       for (const alias of aliasesOf(row3)) {
         const normalized = normalizeLocationName(alias);
-        if (normalized.length > 0) names.add(normalized);
+        if (normalized.length > 0) names2.add(normalized);
       }
       return {
         id: asId6(row3.id),
         parentId: asId6(row3.parent_location_id) || null,
         kind: asText3(row3.kind).trim(),
-        names
+        names: names2
       };
     });
   }
@@ -37613,11 +38117,11 @@ ${chunk.text}`;
       };
       chunks.set(chunkKey, entry);
       const groupKey = sourceSubjectKey(entry.sourceKey, entry.contentHash);
-      const list3 = chunksBySource.get(groupKey) ?? [];
-      list3.push(entry);
-      chunksBySource.set(groupKey, list3);
+      const list4 = chunksBySource.get(groupKey) ?? [];
+      list4.push(entry);
+      chunksBySource.set(groupKey, list4);
     }
-    for (const list3 of chunksBySource.values()) list3.sort((a, b) => a.index - b.index || a.start - b.start);
+    for (const list4 of chunksBySource.values()) list4.sort((a, b) => a.index - b.index || a.start - b.start);
     return { sources, chunks, chunksBySource };
   }
   function contiguousProcessedPrefix(chunks) {
@@ -37727,9 +38231,9 @@ ${chunk.text}`;
     const processedChars = chunkList.filter((chunk) => chunk.status === "processed").reduce((sum, chunk) => sum + chunk.chars, 0);
     const totalChars = [...ledger.sources.values()].filter((source) => enabledSubjects.has(source.subjectKey)).reduce((sum, source) => sum + source.chars, 0);
     let contiguousPrefixEnd = 0;
-    for (const [subject, list3] of ledger.chunksBySource) {
+    for (const [subject, list4] of ledger.chunksBySource) {
       if (!enabledSubjects.has(subject)) continue;
-      contiguousPrefixEnd = Math.max(contiguousPrefixEnd, contiguousProcessedPrefix(list3));
+      contiguousPrefixEnd = Math.max(contiguousPrefixEnd, contiguousProcessedPrefix(list4));
     }
     return {
       scopeKey: scopeKey3,
@@ -37878,7 +38382,7 @@ ${chunk.text}`;
     if (units.length === 0) {
       const retryable = input.retryFailed === true;
       const unchanged = input.ledger.failures;
-      if (!retryable && Object.values(unchanged).some((record3) => record3.attempts >= MAX_UNCHANGED_FAILURE_ATTEMPTS)) {
+      if (!retryable && Object.values(unchanged).some((record4) => record4.attempts >= MAX_UNCHANGED_FAILURE_ATTEMPTS)) {
         return { kind: "finish", reason: "unchanged-failure", message: "存在连续无变化的失败：等新反馈或显式 retry-failed，不盲重试" };
       }
       const first = schedule.blocked[0];
@@ -38210,7 +38714,7 @@ ${chunk.text}`;
   var POLICY = "world-build-v2";
   var DISCOVERY_PAGE = 64;
   var str22 = (value) => typeof value === "string" ? value : "";
-  var record2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  var record3 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   function currentBuildJob(db, branchId) {
     const decoded2 = readWorldBuildJobs(readProgressRows(createTableReadPort(db), branchId));
     if (decoded2.rejectedRows) throw new AtlasDbError("WORLD_BUILD_STATE_INVALID", "建设任务记录损坏，不能当成空队列重建", { issues: decoded2.issues });
@@ -38230,7 +38734,7 @@ ${chunk.text}`;
       const entries = row3.payload["entries"];
       if (!row3.payloadOk || row3.payload["version"] !== 1 || !Array.isArray(entries)) throw new AtlasDbError("WORLD_BUILD_MANIFEST_INVALID", "冻结来源清单损坏", {});
       return entries.map((entry) => {
-        if (!record2(entry) || typeof entry["sourceKey"] !== "string" || typeof entry["contentHash"] !== "string" || typeof entry["included"] !== "boolean")
+        if (!record3(entry) || typeof entry["sourceKey"] !== "string" || typeof entry["contentHash"] !== "string" || typeof entry["included"] !== "boolean")
           throw new AtlasDbError("WORLD_BUILD_MANIFEST_INVALID", "冻结来源字段非法", {});
         return { sourceKey: entry["sourceKey"], contentHash: entry["contentHash"], included: entry["included"] };
       });
@@ -38295,7 +38799,7 @@ ${chunk.text}`;
   function elementIds(value, out = /* @__PURE__ */ new Set(), depth = 0) {
     if (depth > 12) return out;
     if (Array.isArray(value)) for (const entry of value) elementIds(entry, out, depth + 1);
-    else if (record2(value)) {
+    else if (record3(value)) {
       for (const key of ["id", "entityId", "locationId", "routeId"]) if (typeof value[key] === "string") out.add(value[key]);
       if (typeof value["id"] === "string" && typeof value["roomId"] === "string") out.add(`space:${value["roomId"]}:furn:${value["id"]}`);
       for (const entry of Object.values(value)) if (typeof entry === "object") elementIds(entry, out, depth + 1);
@@ -38307,7 +38811,7 @@ ${chunk.text}`;
     if (!map) return null;
     const frame = normalizeFrame(map["frame_json"]);
     const scene = frame["atlasScene"];
-    const layout = record2(scene) && record2(scene["layout"]) ? scene["layout"] : null;
+    const layout = record3(scene) && record3(scene["layout"]) ? scene["layout"] : null;
     const required = queryBound(db, "SELECT * FROM locations WHERE branch_id=? AND map_id=? AND status='active' AND kind<>'floor' AND mobility<>'mobile' AND id<>COALESCE(?, '')", [branchId, mapId, map["container_location_id"]]);
     const present = elementIds(layout);
     if (layout?.["kind"] === "city") for (const row3 of required) {
@@ -38326,7 +38830,7 @@ ${chunk.text}`;
     const requiredIds = [...required.map((row3) => str22(row3["id"])), ...(canonical?.furnishing ?? []).filter((entry) => !entry.itemId).map((entry) => entry.localId)];
     const missing = requiredIds.filter((id2) => !present.has(id2));
     const checkedScene = readSceneFrame(frame, { branchId, mapId });
-    const sceneErrors = (checkedScene.issues ?? []).filter((issue28) => issue28.severity === "error").length + (record2(scene) && Array.isArray(scene["issues"]) ? scene["issues"].filter((issue28) => record2(issue28) && issue28["severity"] === "error").length : 0) + (layout && Array.isArray(layout["issues"]) ? layout["issues"].filter((issue28) => record2(issue28) && issue28["severity"] !== "warning").length : 0);
+    const sceneErrors = (checkedScene.issues ?? []).filter((issue28) => issue28.severity === "error").length + (record3(scene) && Array.isArray(scene["issues"]) ? scene["issues"].filter((issue28) => record3(issue28) && issue28["severity"] === "error").length : 0) + (layout && Array.isArray(layout["issues"]) ? layout["issues"].filter((issue28) => record3(issue28) && issue28["severity"] !== "warning").length : 0);
     const routes = queryBound(db, "SELECT * FROM routes WHERE branch_id=? AND map_id=? AND status<>'closed'", [branchId, mapId]);
     const missingRoutes = routes.filter((route) => !present.has(str22(route["id"])) && !projectRouteGeometry(route, mapId).geometry).map((route) => str22(route["id"]));
     const container = map["container_location_id"] ? queryBound(db, "SELECT * FROM locations WHERE branch_id=? AND id=?", [branchId, str22(map["container_location_id"])])[0] : null;
@@ -38349,10 +38853,10 @@ ${chunk.text}`;
     if (!map) return false;
     const frame = normalizeFrame(map["frame_json"]);
     const request = frame["atlasLayoutRequest"];
-    if (record2(request) && (request["status"] === "pending" || request["status"] === "failed")) return false;
+    if (record3(request) && (request["status"] === "pending" || request["status"] === "failed")) return false;
     const saved = frame[LAYOUT_CONTEXT_FRAME_KEY];
     const signature2 = signatures ? signatures.get(mapId) : computeMapLayoutSignature(createTableReadPort(db), branchId, mapId);
-    if (!signature2 || !record2(saved) || saved["hash"] !== signature2) return false;
+    if (!signature2 || !record3(saved) || saved["hash"] !== signature2) return false;
     const quality = worldBuildMapQuality(db, branchId, mapId);
     return quality?.dimensions.coverage === "pass" && quality.dimensions["geometry-locks"] === "pass" && quality.dimensions.navigability === "pass" && quality.dimensions.plausibility === "pass";
   }
@@ -38385,7 +38889,7 @@ ${chunk.text}`;
       if (Number(turn["ordinal"]) <= originOrdinal) return true;
       try {
         const value = JSON.parse(str22(turn["decisions_json"]));
-        return record2(value) && record2(value["world_build"]) && value["world_build"]["jobId"] === job.id;
+        return record3(value) && record3(value["world_build"]) && value["world_build"]["jobId"] === job.id;
       } catch {
         return false;
       }
@@ -38522,7 +39026,7 @@ ${chunk.text}`;
           } catch {
             return [];
           }
-          if (!record2(basis) || !record2(basis["routeIntent"]) || basis["routeIntent"]["mapIntent"] !== "omitted") return [];
+          if (!record3(basis) || !record3(basis["routeIntent"]) || basis["routeIntent"]["mapIntent"] !== "omitted") return [];
           return [{ routeId: str22(route["id"]), originJobId: plan.job.id, sourceOperationId: str22(basis["routeIntent"]["sourceOperationId"]), mapIntent: "omitted", inferredMapId: null }];
         });
         const reconciled = planNewRouteMapAssignments({ intents, endpoints: intents.map((intent) => {
@@ -38790,7 +39294,7 @@ ${chunk.text}`;
       targets,
       sourceScanComplete: sources.coverage.sourceScanComplete,
       settlementPlansExpanded: targets.filter((entry) => entry.workKind === "settlement-plan").every((entry) => entry.status === "done"),
-      maps: { registered: maps.length, ready: maps.filter((map) => record2(normalizeFrame(map["frame_json"])["atlasScene"])).length }
+      maps: { registered: maps.length, ready: maps.filter((map) => record3(normalizeFrame(map["frame_json"])["atlasScene"])).length }
     });
     if (job.status === "running") {
       job.status = nextJobStatus(job, coverage);
@@ -38904,8 +39408,8 @@ ${chunk.text}`;
     if (value === null || value === void 0) return "";
     return String(value).trim();
   }
-  function uniqueSorted4(values) {
-    return [...new Set(values.map(text12).filter((value) => value.length > 0))].sort();
+  function uniqueSorted4(values2) {
+    return [...new Set(values2.map(text12).filter((value) => value.length > 0))].sort();
   }
   function planLayoutRepair(input) {
     const issues = [];
@@ -39420,8 +39924,8 @@ ${chunk.text}`;
   function unitSignatureSource(targetIds) {
     return [...new Set(targetIds)].sort();
   }
-  function uniqueIds(values) {
-    return [...new Set(values)].filter((id2) => id2.length > 0);
+  function uniqueIds(values2) {
+    return [...new Set(values2)].filter((id2) => id2.length > 0);
   }
   var CANONICAL_TABLES = /* @__PURE__ */ new Set([
     "maps",
@@ -39562,7 +40066,7 @@ ${chunk.text}`;
         anchor,
         db: candidateDb,
         snapshot: snapshot2,
-        snapshotSha256: await sha256Hex4(snapshot2),
+        snapshotSha256: await sha256Hex2(snapshot2),
         preparedWallMs: now(),
         expiresWallMs: now() + ATLAS_RUNTIME_LIMITS.pendingCandidateTtlMs,
         receipt: null,
@@ -39575,7 +40079,7 @@ ${chunk.text}`;
       const stored = candidates.get(candidate.token);
       if (!stored) throw new AtlasDbError("CANDIDATE_UNKNOWN", `候选不存在或已丢弃：${candidate.token}`, { token: candidate.token });
       const bytes2 = stored.db.export();
-      const snapshotSha256 = await sha256Hex4(bytes2);
+      const snapshotSha256 = await sha256Hex2(bytes2);
       const envelope = await encodeSnapshot(bytes2, {
         chatUid,
         worldUid,
@@ -39742,7 +40246,7 @@ ${chunk.text}`;
           anchor,
           db: candidateDb,
           snapshot: snapshot2,
-          snapshotSha256: await sha256Hex4(snapshot2),
+          snapshotSha256: await sha256Hex2(snapshot2),
           preparedWallMs: now(),
           expiresWallMs: now() + ATLAS_RUNTIME_LIMITS.pendingCandidateTtlMs,
           receipt: null,
@@ -39759,7 +40263,7 @@ ${chunk.text}`;
         const stored = candidates.get(candidate.token);
         if (!stored) throw new AtlasDbError("CANDIDATE_UNKNOWN", `候选不存在或已丢弃：${candidate.token}`, { token: candidate.token });
         const bytes2 = stored.db.export();
-        const snapshotSha256 = await sha256Hex4(bytes2);
+        const snapshotSha256 = await sha256Hex2(bytes2);
         const envelope = await encodeSnapshot(bytes2, {
           chatUid,
           worldUid,
@@ -40037,7 +40541,10 @@ ${chunk.text}`;
             modelPhaseFailed = true;
             continue;
           }
-          const parsed = parseOperations(extracted.payload, { phase });
+          const parsed = parseOperations(extracted.payload, { phase, acceptSketch: phase === "observe" });
+          if (phase === "observe") {
+            parsed.operations = expandSketches(parsed.operations, { tables, branch: branchId, refs: foregroundKnownRefs, sources: sourceSnapshot }, parsed.issues);
+          }
           if (parsed.incomplete) responseIncomplete = true;
           allIssues.push(...parsed.issues);
           if (parsed.explicitNoop) explicitNoop = true;
@@ -40131,7 +40638,8 @@ ${chunk.text}`;
           allIssues.push({ code: "JOURNAL_WRITE_FAILED", path: "$.turn_changes", message: gi, severity: "error", retryable: false });
         }
         if (input.historyRepair && (applied.journalIssues.length || groupResults.some((g) => g.status === "rejected" || g.status === "blocked"))) throw new AtlasDbError("HISTORY_REPAIR_FAILED", "历史修复未通过引用、外键或日志校验；候选未发布", { groups: groupResults });
-        const rejected = groupResults.filter((g) => g.status === "rejected");
+        const cueIds = new Set(parsedOperations.filter((o) => o.value.op === "map.cue").map((o) => o.opId));
+        const rejected = groupResults.filter((g) => g.status === "rejected" && !g.opIds.every((id2) => cueIds.has(id2)));
         const rejectedSnapshot = [...rejected];
         if (rejected.length > 0 && !input.manual && options.modelPort) {
           preparationStep = "before-repair";
@@ -41210,6 +41718,20 @@ ${chunk.text}`;
             }
           }
         }
+        const changedActors = compiled.merged.mutations.some((m) => m.table === "characters") || queryBound(candidateDb, "SELECT 1 FROM turn_changes WHERE turn_id=? AND target_table='characters' LIMIT 1", [turnId]).length > 0;
+        const refreshScopes = changedActors ? queryBound(
+          candidateDb,
+          "SELECT container_location_id AS scope FROM maps WHERE branch_id=? AND status='active' AND frame_json LIKE ?",
+          [branchId, '%"atlasStoryCuesV1"%']
+        ).map((r) => String(r.scope)) : [];
+        if (refreshScopes.length || compiled.merged.effects?.some((e) => e.type === "storyCue")) {
+          const cues = storyCueGroups(createTableReadPort(requireDb()), createTableReadPort(candidateDb), branchId, turnId, compiled.merged.effects ?? [], allIssues, refreshScopes);
+          for (const group2 of cues) {
+            const saved = applyGroups(candidateDb, [group2], { branchId, turnId, attemptId: "story-cues", validate: true });
+            groupResults.push(...saved.groups);
+            if (saved.journalIssues.length) throw new AtlasDbError("JOURNAL_WRITE_FAILED", "空间线索日志失败", {});
+          }
+        }
         const sceneAudit = auditSavedSpatialMoves({ db: candidateDb, beforeDb: requireDb(), branchId, turnId });
         if (sceneAudit.groups.length) {
           const audited = applyGroups(candidateDb, sceneAudit.groups, { branchId, turnId, attemptId: "scene-audit", validate: true });
@@ -41635,7 +42157,7 @@ ${chunk.text}`;
         commitTransaction(candidateDb);
         committed = true;
         const bytes2 = candidateDb.export();
-        const snapshotSha256 = await sha256Hex4(bytes2);
+        const snapshotSha256 = await sha256Hex2(bytes2);
         const envelope = await encodeSnapshot(bytes2, {
           chatUid,
           worldUid,
@@ -41739,9 +42261,9 @@ ${chunk.text}`;
     for (const row3 of rows4) {
       const parent = row3.parent_turn_id === null || row3.parent_turn_id === void 0 ? null : String(row3.parent_turn_id);
       if (!parent) continue;
-      const list3 = children.get(parent) ?? [];
-      list3.push(String(row3.id));
-      children.set(parent, list3);
+      const list4 = children.get(parent) ?? [];
+      list4.push(String(row3.id));
+      children.set(parent, list4);
     }
     const out = [];
     const stack = [turnId];

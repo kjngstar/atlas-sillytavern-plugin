@@ -37,6 +37,7 @@ export type ExtractResult = {
 
 /** 解析上下文：阶段只用于诊断与调用者信息，裁剪操作集合由 C03/C04 负责。 */
 export type ParseContext = {
+  acceptSketch?: boolean;
   phase: Phase;
   allowedOps?: readonly string[];
 };
@@ -598,6 +599,13 @@ export function parseOperations(payload: string, ctx: ParseContext): ParseResult
       continue;
     }
 
+    if(ctx.phase==='observe'&&ctx.acceptSketch&&isPlainObject(value)&&!Object.hasOwn(value,'op')&&
+      (Array.isArray(value.地点)||Array.isArray(value.places)||
+        typeof (value.范围??value.区域??value.scope)==='string'&&
+        [value.关系,value.relations,value.通路,value.links,value.人物,value.actors].some(Array.isArray))&&
+      Object.keys(value).every(k=>['范围','区域','环境','形态','中心','地点','关系','通路','主角','人物','scope','biome','form','places','relations','links','actors'].includes(k))){
+      value={op:'map.sketch',data:value};
+    }
     const built = buildOperation(value, candidate, operations.length, issues);
     if (built.kind === 'error') {
       incomplete = true;

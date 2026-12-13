@@ -1,0 +1,874 @@
+[
+  {
+    "id": "M1",
+    "series": "M",
+    "catalog": {
+      "L1": "澄江市",
+      "L2": "澄江火车站",
+      "L3": "北岸咖啡馆",
+      "L4": "市立档案馆",
+      "L5": "南岸报社",
+      "L6": "澄江",
+      "L7": "澄江大桥",
+      "C1": "你",
+      "C2": "沈岚"
+    },
+    "source": {
+      "story:1": "澄江市是现代城市。澄江横贯东西，火车站、北岸咖啡馆和市立档案馆都在江北，咖啡馆在车站东边。南岸报社在江南。澄江大桥横跨澄江。你走出澄江火车站。沈岚已在北岸咖啡馆等候，你决定去见她。"
+    },
+    "before": {
+      "C1": null,
+      "C2": null
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "setting",
+          "scope_ref": "L1",
+          "value": "modern"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "water",
+          "scope_ref": "L1",
+          "place_ref": "L6",
+          "value": "river",
+          "axis": "east_west",
+          "wet_side": "unknown"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "station"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "cafe"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "archive"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L5",
+          "value": "newsroom"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L7",
+          "value": "bridge"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "north_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "north_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "north_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L5",
+          "value": "south_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "east",
+          "other_ref": "L2"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "L1",
+          "place_ref": "L7",
+          "other_ref": "L6",
+          "value": "bridge"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L2"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L3"
+        },
+        "source": "story:1"
+      }
+    ],
+    "after": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "activeIntent": "L3",
+    "layout": "build",
+    "check": "核对河轴、三北一南、咖啡馆相对车站方位。"
+  },
+  {
+    "id": "M2",
+    "series": "M",
+    "catalog": {
+      "L1": "澄江市",
+      "L2": "澄江火车站",
+      "L3": "北岸咖啡馆",
+      "L4": "市立档案馆",
+      "L5": "南岸报社",
+      "L6": "澄江",
+      "L7": "澄江大桥",
+      "C1": "你",
+      "C2": "沈岚"
+    },
+    "source": {
+      "story:2": "你进了北岸咖啡馆，在沈岚对面坐下。你决定下一站去市立档案馆。"
+    },
+    "before": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:2"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L4"
+        },
+        "source": "story:2"
+      }
+    ],
+    "after": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "activeIntent": "L4",
+    "layout": "reuse",
+    "check": "两人在咖啡馆；无人已到档案馆。"
+  },
+  {
+    "id": "M3",
+    "series": "M",
+    "catalog": {
+      "L1": "澄江市",
+      "L2": "澄江火车站",
+      "L3": "北岸咖啡馆",
+      "L4": "市立档案馆",
+      "L5": "南岸报社",
+      "L6": "澄江",
+      "L7": "澄江大桥",
+      "C1": "你",
+      "C2": "沈岚"
+    },
+    "source": {
+      "story:3": "你们一起走进市立档案馆。沈岚说她会留下查档，你打算独自去南岸报社。"
+    },
+    "before": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L4"
+        },
+        "source": "story:3"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L4"
+        },
+        "source": "story:3"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L5"
+        },
+        "source": "story:3"
+      }
+    ],
+    "after": {
+      "C1": "L4",
+      "C2": "L4"
+    },
+    "activeIntent": "L5",
+    "layout": "reuse",
+    "check": "两人在馆内；过江仅为计划。"
+  },
+  {
+    "id": "M4",
+    "series": "M",
+    "catalog": {
+      "L1": "澄江市",
+      "L2": "澄江火车站",
+      "L3": "北岸咖啡馆",
+      "L4": "市立档案馆",
+      "L5": "南岸报社",
+      "L6": "澄江",
+      "L7": "澄江大桥",
+      "C1": "你",
+      "C2": "沈岚"
+    },
+    "source": {
+      "story:4": "你独自乘车经澄江大桥过江，推门走进南岸报社。沈岚仍在市立档案馆。"
+    },
+    "before": {
+      "C1": "L4",
+      "C2": "L4"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L5"
+        },
+        "source": "story:4"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "via",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "from_ref": "L4",
+          "to_ref": "L5",
+          "via_ref": "L7"
+        },
+        "source": "story:4"
+      }
+    ],
+    "after": {
+      "C1": "L5",
+      "C2": "L4"
+    },
+    "activeIntent": null,
+    "layout": "reuse",
+    "check": "仅主角移动，经桥有依据，其余沿街细节为估计。"
+  },
+  {
+    "id": "H1",
+    "series": "H",
+    "catalog": {
+      "L1": "白鹭港",
+      "L2": "客运码头",
+      "L3": "三号栈桥",
+      "L4": "七号仓库",
+      "L5": "港务中心",
+      "L6": "内湾",
+      "C1": "你",
+      "C2": "老周"
+    },
+    "source": {
+      "story:1": "白鹭港是海港，东侧是内湾海面。七号仓库在三号栈桥西边。你在客运码头上岸，老周正在三号栈桥值班，你要去见他。"
+    },
+    "before": {
+      "C1": null,
+      "C2": null
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "setting",
+          "scope_ref": "L1",
+          "value": "coastal"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "water",
+          "scope_ref": "L1",
+          "place_ref": "L6",
+          "value": "coast",
+          "axis": "unknown",
+          "wet_side": "east"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "pier"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "pier"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "warehouse"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "west",
+          "other_ref": "L3"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L2"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L3"
+        },
+        "source": "story:1"
+      }
+    ],
+    "after": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "activeIntent": "L3",
+    "layout": "build",
+    "check": "码头可伸入海，仓库不压水。"
+  },
+  {
+    "id": "H2",
+    "series": "H",
+    "catalog": {
+      "L1": "白鹭港",
+      "L2": "客运码头",
+      "L3": "三号栈桥",
+      "L4": "七号仓库",
+      "L5": "港务中心",
+      "L6": "内湾",
+      "C1": "你",
+      "C2": "老周"
+    },
+    "source": {
+      "story:2": "你走到三号栈桥，和老周核对单子。你决定去七号仓库。"
+    },
+    "before": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:2"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L4"
+        },
+        "source": "story:2"
+      }
+    ],
+    "after": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "activeIntent": "L4",
+    "layout": "reuse",
+    "check": "沿栈桥通行，不走水面。"
+  },
+  {
+    "id": "H3",
+    "series": "H",
+    "catalog": {
+      "L1": "白鹭港",
+      "L2": "客运码头",
+      "L3": "三号栈桥",
+      "L4": "七号仓库",
+      "L5": "港务中心",
+      "L6": "内湾",
+      "C1": "你",
+      "C2": "老周"
+    },
+    "source": {
+      "story:3": "你独自进入七号仓库。老周还在栈桥。你打算去港务中心办手续。"
+    },
+    "before": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L4"
+        },
+        "source": "story:3"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L5"
+        },
+        "source": "story:3"
+      }
+    ],
+    "after": {
+      "C1": "L4",
+      "C2": "L3"
+    },
+    "activeIntent": "L5",
+    "layout": "reuse",
+    "check": "主角单独到仓库。"
+  },
+  {
+    "id": "H4",
+    "series": "H",
+    "catalog": {
+      "L1": "白鹭港",
+      "L2": "客运码头",
+      "L3": "三号栈桥",
+      "L4": "七号仓库",
+      "L5": "港务中心",
+      "L6": "内湾",
+      "C1": "你",
+      "C2": "老周"
+    },
+    "source": {
+      "story:4": "你已到港务中心。老周从三号栈桥打来电话。"
+    },
+    "before": {
+      "C1": "L4",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L5"
+        },
+        "source": "story:4"
+      }
+    ],
+    "after": {
+      "C1": "L5",
+      "C2": "L3"
+    },
+    "activeIntent": null,
+    "layout": "reuse",
+    "check": "电话不改变老周的位置。"
+  },
+  {
+    "id": "W1",
+    "series": "W",
+    "catalog": {
+      "L1": "栖云古城",
+      "L2": "南门客栈",
+      "L3": "听松茶楼",
+      "L4": "云台戏楼",
+      "L5": "竹隐书院",
+      "L6": "南门",
+      "C1": "你",
+      "C2": "阿绫"
+    },
+    "source": {
+      "story:1": "栖云古城四周有城墙。南门客栈就在南门北侧，听松茶楼在云台戏楼以西。你已住进南门客栈，阿绫正在听松茶楼等候。你准备去赴约。"
+    },
+    "before": {
+      "C1": null,
+      "C2": null
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "setting",
+          "scope_ref": "L1",
+          "value": "enclosed"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L6",
+          "value": "gate"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "inn"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "cafe"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "stage"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "north",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "west",
+          "other_ref": "L4"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L2"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L3"
+        },
+        "source": "story:1"
+      }
+    ],
+    "after": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "activeIntent": "L3",
+    "layout": "build",
+    "check": "南门在墙线上，不强加东西门。"
+  },
+  {
+    "id": "W2",
+    "series": "W",
+    "catalog": {
+      "L1": "栖云古城",
+      "L2": "南门客栈",
+      "L3": "听松茶楼",
+      "L4": "云台戏楼",
+      "L5": "竹隐书院",
+      "L6": "南门",
+      "C1": "你",
+      "C2": "阿绫"
+    },
+    "source": {
+      "story:2": "你在听松茶楼见到了阿绫。你打算去云台戏楼。"
+    },
+    "before": {
+      "C1": "L2",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:2"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L4"
+        },
+        "source": "story:2"
+      }
+    ],
+    "after": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "activeIntent": "L4",
+    "layout": "reuse",
+    "check": "两人在茶楼。"
+  },
+  {
+    "id": "W3",
+    "series": "W",
+    "catalog": {
+      "L1": "栖云古城",
+      "L2": "南门客栈",
+      "L3": "听松茶楼",
+      "L4": "云台戏楼",
+      "L5": "竹隐书院",
+      "L6": "南门",
+      "C1": "你",
+      "C2": "阿绫"
+    },
+    "source": {
+      "story:3": "你和阿绫一同进了云台戏楼。你打算独自前往竹隐书院。"
+    },
+    "before": {
+      "C1": "L3",
+      "C2": "L3"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L4"
+        },
+        "source": "story:3"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L4"
+        },
+        "source": "story:3"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L5"
+        },
+        "source": "story:3"
+      }
+    ],
+    "after": {
+      "C1": "L4",
+      "C2": "L4"
+    },
+    "activeIntent": "L5",
+    "layout": "reuse",
+    "check": "若无出城依据，路线不穿墙。"
+  },
+  {
+    "id": "W4",
+    "series": "W",
+    "catalog": {
+      "L1": "栖云古城",
+      "L2": "南门客栈",
+      "L3": "听松茶楼",
+      "L4": "云台戏楼",
+      "L5": "竹隐书院",
+      "L6": "南门",
+      "C1": "你",
+      "C2": "阿绫"
+    },
+    "source": {
+      "story:4": "你独自走到竹隐书院。阿绫留在戏楼。"
+    },
+    "before": {
+      "C1": "L4",
+      "C2": "L4"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L5"
+        },
+        "source": "story:4"
+      }
+    ],
+    "after": {
+      "C1": "L5",
+      "C2": "L4"
+    },
+    "activeIntent": null,
+    "layout": "reuse",
+    "check": "两人分别在书院、戏楼。"
+  }
+]
