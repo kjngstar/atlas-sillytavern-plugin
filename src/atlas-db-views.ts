@@ -260,9 +260,11 @@ export type MapViewItem = {
     /** P01b：POV 下不可见路线显式标记（作者视图不下发该字段）。 */
     hidden?: boolean;
   }>;
+  storyCues?:Record<string,string>[];
   frames: { frame: Record<string, unknown>; scaleBar: ReturnType<typeof computeViewportScaleBar> | null };
 };
 
+import {visibleCues} from './atlas-story-cues.ts';
 /** G01 queryMapView：SQL + position resolver 构图；revision/pov 过滤。 */
 export function queryMapView(ctx: ViewContext, query: ViewQuery): ViewResult {
   const stale = staleResult(ctx, query.revision);
@@ -509,6 +511,7 @@ export function queryMapView(ctx: ViewContext, query: ViewQuery): ViewResult {
       kind: String(map.kind ?? 'world'),
       containerLocationId: map.container_location_id ? String(map.container_location_id) : null,
       containerLocationKind: container && (ctx.viewMode !== 'pov' || visibility.visible('location', String(container.id))) ? String(container.kind) : null,
+      ...((cues)=>cues.length?{storyCues:cues}:{})(visibleCues(map.frame_json,map.container_location_id,ctx.viewMode==='pov',(kind,id)=>visibility.visible(kind,id))),
       ...(function navigation() {
         const resolved = resolveNavigation(mapId);
         return {

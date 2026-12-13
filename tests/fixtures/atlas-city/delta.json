@@ -1,0 +1,360 @@
+[
+  {
+    "id": "D1",
+    "series": "D",
+    "catalog": {
+      "L1": "双浦市",
+      "L2": "西浦站",
+      "L3": "镜湖码头",
+      "L4": "钟楼花市",
+      "L5": "东岸剧院",
+      "L6": "晴川",
+      "L7": "青石桥",
+      "L8": "桐河运河",
+      "L9": "老街桥",
+      "L10": "南桥",
+      "L11": "镜湖",
+      "C1": "你",
+      "C2": "陆遥"
+    },
+    "source": {
+      "story:1": "双浦市的晴川和桐河运河都流向南方。晴川西岸是西浦站和镜湖。两河之间有钟楼花市，运河东岸是东岸剧院。青石桥跨晴川，老街桥和南桥跨运河，南桥在老街桥以南。你在西浦站下车，陆遥留在镜湖码头。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "water",
+          "scope_ref": "L1",
+          "axis": "north_south",
+          "wet_side": "unknown",
+          "place_ref": "L6",
+          "value": "river"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "water",
+          "scope_ref": "L1",
+          "axis": "north_south",
+          "wet_side": "unknown",
+          "place_ref": "L8",
+          "value": "canal"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "water",
+          "scope_ref": "L1",
+          "axis": "unknown",
+          "wet_side": "unknown",
+          "place_ref": "L11",
+          "value": "lake"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "west_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L11",
+          "value": "west_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "east_bank",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "west_bank",
+          "other_ref": "L8"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L5",
+          "value": "east_bank",
+          "other_ref": "L8"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "along",
+          "other_ref": "L11"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L2",
+          "value": "station"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L3",
+          "value": "pier"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L4",
+          "value": "market"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "role",
+          "scope_ref": "L1",
+          "place_ref": "L5",
+          "value": "stage"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "L1",
+          "place_ref": "L7",
+          "value": "bridge",
+          "other_ref": "L6"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "L1",
+          "place_ref": "L9",
+          "value": "bridge",
+          "other_ref": "L8"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "crossing",
+          "scope_ref": "L1",
+          "place_ref": "L10",
+          "value": "bridge",
+          "other_ref": "L8"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L10",
+          "value": "south",
+          "other_ref": "L9"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L2"
+        },
+        "source": "story:1"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L3"
+        },
+        "source": "story:1"
+      }
+    ]
+  },
+  {
+    "id": "D2",
+    "series": "D",
+    "catalog": {
+      "L1": "双浦市",
+      "L2": "西浦站",
+      "L3": "镜湖码头",
+      "L4": "钟楼花市",
+      "L5": "东岸剧院",
+      "L6": "晴川",
+      "L7": "青石桥",
+      "L8": "桐河运河",
+      "L9": "老街桥",
+      "L10": "南桥",
+      "L11": "镜湖",
+      "C1": "你",
+      "C2": "陆遥"
+    },
+    "source": {
+      "story:2": "开演还有一小时。你从西浦站给陆遥发消息，打算穿过两条河去东岸剧院。陆遥还在码头等最后一班船。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "intent",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "to_ref": "L5"
+        },
+        "source": "story:2"
+      }
+    ]
+  },
+  {
+    "id": "D3",
+    "series": "D",
+    "catalog": {
+      "L1": "双浦市",
+      "L2": "西浦站",
+      "L3": "镜湖码头",
+      "L4": "钟楼花市",
+      "L5": "东岸剧院",
+      "L6": "晴川",
+      "L7": "青石桥",
+      "L8": "桐河运河",
+      "L9": "老街桥",
+      "L10": "南桥",
+      "L11": "镜湖",
+      "C1": "你",
+      "C2": "陆遥"
+    },
+    "source": {
+      "story:3": "南桥临时封闭。你还没离开车站，决定改走老街桥去剧院。陆遥仍在湖边。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "access",
+          "scope_ref": "L1",
+          "place_ref": "L10",
+          "value": "closed"
+        },
+        "source": "story:3"
+      }
+    ]
+  },
+  {
+    "id": "D4",
+    "series": "D",
+    "catalog": {
+      "L1": "双浦市",
+      "L2": "西浦站",
+      "L3": "镜湖码头",
+      "L4": "钟楼花市",
+      "L5": "东岸剧院",
+      "L6": "晴川",
+      "L7": "青石桥",
+      "L8": "桐河运河",
+      "L9": "老街桥",
+      "L10": "南桥",
+      "L11": "镜湖",
+      "C1": "你",
+      "C2": "陆遥",
+      "L12": "雨巷书店"
+    },
+    "source": {
+      "story:4": "你过了青石桥，又沿着运河走到老街桥，从老街桥过河后进了东岸剧院。陆遥从码头去了镜湖西岸的雨巷书店。"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L5"
+        },
+        "source": "story:4"
+      },
+      {
+        "op": "character.upsert",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L12"
+        },
+        "source": "story:4"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "via",
+          "scope_ref": "L1",
+          "actor_ref": "C1",
+          "from_ref": "L2",
+          "to_ref": "L5",
+          "via_ref": "L9"
+        },
+        "source": "story:4"
+      },
+      {
+        "op": "map.cue",
+        "data": {
+          "kind": "relative",
+          "scope_ref": "L1",
+          "place_ref": "L12",
+          "value": "west_bank",
+          "other_ref": "L11"
+        },
+        "source": "story:4"
+      }
+    ]
+  }
+]

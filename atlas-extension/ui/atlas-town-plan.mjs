@@ -33,6 +33,7 @@ export function townPlan(node, locations) {
 
   const terrain = [...(g.cityTerrain ?? [])];
   const parcels = [];
+  const backgroundParcels = [];
   const shapes = g.overviewShapes ?? [];
   for (const shape of shapes) {
     if (shape.proxy || !validPolygon(shape.pts)) continue;
@@ -67,7 +68,13 @@ export function townPlan(node, locations) {
   for (const b of [...(g.cityBuildings ?? []), ...(g.cityBlocks ?? [])]) {
     if (![b.x, b.y, b.w, b.h].every(Number.isFinite) || b.w <= 0 || b.h <= 0) continue;
     const pts = b.pts ?? [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]];
-    const footprint = !b.decorative && !b.proxy && isLargeFootprint(pts, node.metric);
+    if (!validPolygon(pts)) continue;
+    if (b.decorative) {
+      // Anonymous blocks have no identity, hit target or minimum POI area.
+      backgroundParcels.push({pts});
+      continue;
+    }
+    const footprint = !b.proxy && isLargeFootprint(pts, node.metric);
     parcels.push({ ...b, footprint, markerOnly: !footprint, pts });
   }
   const watercourses = (g.overviewFeatures ?? []).filter(f => f.type === 'watercourse' && f.line?.length >= 2);
@@ -84,5 +91,5 @@ export function townPlan(node, locations) {
   const districts = namedDistricts.filter(d => !(g.templateCity || g.streetPattern) || ['confirmed', 'exact'].includes(d.quality));
   const districtLabels = namedDistricts.filter(d => validPoint(d.site));
   const otherRoutes = (g.overviewRoutes ?? []).filter(r => !routeIds.has(r.id));
-  return { streets, bridges, terrain, watercourses, parcels, districts, districtLabels, otherRoutes, surface: g.surface };
+  return { streets, bridges, terrain, watercourses, backgroundParcels, parcels, districts, districtLabels, otherRoutes, surface: g.surface };
 }

@@ -23,7 +23,10 @@ const frame=JSON.parse(db.exec("SELECT frame_json FROM maps WHERE id='world' AND
 frame.atlasScene=window.__reviewScene;db.run("UPDATE maps SET frame_json=? WHERE id='world' AND branch_id='main'",[JSON.stringify(frame)]);
 const saved=await sqlRuntime.persistSqlSession(migrated.session);if(!saved.saved)throw Error(JSON.stringify(saved.issues));${marker}`):options.fresh?src.replace(marker,marker+'contextValue.chatMetadata={};'):src).replaceAll('../atlas-extension/','../release/atlas-ui-extension/').replace('<body>','<body>'+wandFixture)});});
  if(options.persist)await p.route('**/dev-preview/index.html',async route=>{const res=await route.fetch();let text=await res.text();text=text.replace('const extensionSettings = { atlas_world_sim: { panelOpen: true, docs: null } };',`const extensionSettings = JSON.parse(localStorage.getItem('atlas-skin-acceptance-settings')||'null') || { atlas_world_sim: { panelOpen: true, docs: null } };`);text=text.replace('saveSettingsDebounced: () => {},',`saveSettingsDebounced: () => {localStorage.setItem('atlas-skin-acceptance-settings',JSON.stringify(extensionSettings));},`);text=text.replace('writeAll: (docs) => { extensionSettings.atlas_world_sim.docs = docs; },',`writeAll: (docs) => { extensionSettings.atlas_world_sim.docs = docs;localStorage.setItem('atlas-skin-acceptance-settings',JSON.stringify(extensionSettings)); },`);await route.fulfill({response:res,body:text.replaceAll('../atlas-extension/','../release/atlas-ui-extension/').replace('<body>','<body>'+wandFixture)});});
- await p.goto(`${base}/dev-preview/index.html`);await p.waitForFunction(()=>!!document.querySelector('iframe')?.contentWindow?.AtlasPreview&&!!window.atlasPreviewConnection,{timeout:20000});const f=p.frames().find(f=>f.url().includes('/atlas-reference/index.html'));return {p,f};}
+ await p.goto(`${base}/dev-preview/index.html`);await p.waitForFunction(()=>!!document.querySelector('iframe')?.contentWindow?.AtlasPreview&&!!window.atlasPreviewConnection,{timeout:20000});const f=p.frames().find(f=>f.url().includes('/atlas-reference/index.html'));
+ await p.evaluate(()=>atlasPreviewConnection.core.setPanelOpen(true));
+ await p.waitForFunction(()=>document.querySelector('iframe').offsetWidth>0);
+ return {p,f};}
 try{
  for(let i=0;i<40;i++){try{if((await fetch(`${base}/dev-preview/index.html`)).ok)break;}catch{}await delay(250);}
  if(process.argv.includes('--map-widgets-only')){await verifyMapWidgets({open,check,dir});check('no-browser-errors',report.errors.length===0,report.errors);}
@@ -116,7 +119,7 @@ try{
  await f.locator('#btnPalette').click();const char=await f.evaluate(()=>AtlasPreview.data.CAST[0]);await f.locator('#palInput').fill(char.name);check('palette-real-search',(await f.locator('#paletteWrap').innerText()).includes(char.name));await f.locator('#palInput').press('Escape');
  await f.evaluate(()=>AtlasPreview.go(AtlasPreview.data.ROOT.id));await delay(350);
  const place=await f.evaluate(()=>{const s=AtlasPreview.map.state,r=document.getElementById('map').getBoundingClientRect();return s.marks.filter(m=>m.placeId&&m.node).map(m=>({id:m.placeId,child:m.node.id,x:r.left+s.vw/2+(m.x-s.cam.x)*s.cam.s,y:r.top+s.vh/2+(m.y-s.cam.y)*s.cam.s})).find(p=>p.x>r.left+245&&p.x<r.right-90&&p.y>r.top+200&&p.y<r.bottom-180);});
- if(!place)throw Error('No visible real child-map marker in fixture');await p.mouse.click(place.x,place.y);check('single-click-inspects',await f.evaluate(id=>AtlasPreview.state.selected?.id===id,place.id));await f.locator(`#inspector [data-go="${place.child}"]`).click();check('original-enter-button',await f.evaluate(id=>AtlasPreview.state.nodeId===id,place.child));await f.locator('#crumbs [data-go]').first().click();check('breadcrumb-return',await f.evaluate(()=>AtlasPreview.state.nodeId===AtlasPreview.data.ROOT.id));
+ if(!place)throw Error('No visible real child-map marker in fixture');await p.mouse.click(place.x,place.y);check('single-click-inspects',await f.evaluate(({id,child})=>AtlasPreview.state.selected?.kind==='place'&&AtlasPreview.state.selected.id===(AtlasPreview.map.state.geo.exploration?child:id)&&AtlasPreview.state.nodeId===AtlasPreview.data.ROOT.id,place));await f.locator(`#inspector [data-go="${place.child}"]`).click();check('original-enter-button',await f.evaluate(id=>AtlasPreview.state.nodeId===id,place.child));await f.locator('#crumbs [data-go]').first().click();check('breadcrumb-return',await f.evaluate(()=>AtlasPreview.state.nodeId===AtlasPreview.data.ROOT.id));
  await f.evaluate(id=>AtlasPreview.showEntity('character',id,true),char.id);await f.waitForFunction(()=>document.getElementById('insTitle').textContent==='对象详情');check('entity-detail',(await f.locator('#inspector').innerText()).includes(char.name));
  for(const tab of ['cast','items','msgs','sim','time','lore','diag','prefs']){await f.locator(`[data-view="${tab}"]`).click();check(`page:${tab}`,await f.locator('#workspacePage').isVisible());}
  // ── M7-02：U01–U06 的真实浏览器验收（像素、手势、命中这类 jsdom 断言不了的部分） ──
@@ -173,12 +176,20 @@ try{
    const marks=async()=>f.evaluate(()=>AtlasPreview.map.state.hits.map(h=>[h.m.id,Math.round(h.x),Math.round(h.y)]));
    const rect=await f.locator('#map').boundingBox();
    // The collapsible header is interactive: hover a mark exposed on the canvas, not under a HUD control.
-   const hoverPoint=await f.evaluate(()=>{const canvas=document.getElementById('map'),r=canvas.getBoundingClientRect();const h=AtlasPreview.map.state.hits.find(h=>document.elementFromPoint(r.left+h.x,r.top+h.y)===canvas);return h?{x:r.left+h.x,y:r.top+h.y,id:h.m.id}:null;});
+   // Exploration maps draw real keyboard-accessible buttons over the canvas.
+   const hoverPoint=await f.evaluate(()=>{
+     const canvas=document.getElementById('map'),r=canvas.getBoundingClientRect();
+     for(const {x,y,m} of AtlasPreview.map.state.hits){
+       const el=document.elementFromPoint(r.left+x,r.top+y);
+       if(el===canvas||el?.closest('.map-location-hit')?.dataset.go===m.id)
+         return {x,y,id:m.id,button:el!==canvas};
+     }
+   });
    const beforeHover=await marks();
-   if(hoverPoint){await p.mouse.move(hoverPoint.x,hoverPoint.y);await delay(250);}
+   if(hoverPoint){await p.mouse.move(rect.x+hoverPoint.x,rect.y+hoverPoint.y);await delay(250);}
    const afterHover=await marks();
    check('U04-hover-keeps-anchors',!!hoverPoint&&JSON.stringify(beforeHover)===JSON.stringify(afterHover),{id:hoverPoint?.id,moved:beforeHover.filter((h,i)=>JSON.stringify(h)!==JSON.stringify(afterHover[i]))});
-   check('U04-hover-hits-same-mark',!!hoverPoint&&await f.evaluate(id=>AtlasPreview.map.state.hover?.id===id,hoverPoint.id));
+   check('U04-hover-hits-same-mark',!!hoverPoint&&await f.evaluate(({button,id})=>button?document.querySelector('.map-location-hit:hover')?.dataset.go===id:AtlasPreview.map.state.hover?.id===id,hoverPoint));
    await p.mouse.move(rect.x+4,rect.y+4);await delay(150);
    // U05：本轮动向与历史记录是一份数据的**不重叠划分**；本轮为空必须明说。
    const feed=await f.evaluate(()=>({latestTurnId:AtlasPreview.data.meta.latestTurnId,turn:AtlasPreview.data.meta.turn,
@@ -208,9 +219,17 @@ try{
  check('connection-real-save',settings.apiPresets.some(c=>c.name==='原版接入验收连接'&&c.connectionMode==='main'),{count:settings.apiPresets.length});
  await f.locator('[data-settings-tab="prompts"]').click();await f.locator('[data-preset-new="prompt"]').click();await f.locator('#promptPresetName').fill('原版接入验收提示词');await f.locator('[data-prompt-content]').first().fill('保持真实实体标识，按当前 SQL 协议回复。');await f.locator('[data-save-prompts]').click();await delay(200);
  settings=await p.evaluate(async()=> (await atlasPreviewConnection.api.request('GET','/settings')).body.data);check('prompt-real-save',settings.promptPresets.some(c=>c.name==='原版接入验收提示词'&&c.segments[0].content.includes('真实实体')));
- // Failed save must retain the editable draft and original saved settings.
- const savedPrompt=JSON.stringify(settings.promptPresets);await f.locator('[data-prompt-content]').first().fill('x'.repeat(8001));await f.locator('[data-save-prompts]').click();check('failed-save-keeps-draft',(await f.locator('[data-prompt-content]').first().inputValue()).length===8001);
- settings=await p.evaluate(async()=> (await atlasPreviewConnection.api.request('GET','/settings')).body.data);check('failed-save-keeps-settings',JSON.stringify(settings.promptPresets)===savedPrompt);
+ // A long segment is valid. A blank preset name must fail without losing edits.
+ const content=f.locator('[data-prompt-content]').first();
+ await content.fill('x'.repeat(8001));await f.locator('[data-save-prompts]').click();
+ await p.waitForFunction(async()=> (await atlasPreviewConnection.api.request('GET','/settings')).body.data.promptPresets.some(c=>c.segments[0]?.content==='x'.repeat(8001)));
+ settings=await p.evaluate(async()=> (await atlasPreviewConnection.api.request('GET','/settings')).body.data);
+ check('long-prompt-save',settings.promptPresets.some(c=>c.name==='原版接入验收提示词'&&c.segments[0]?.content==='x'.repeat(8001)));
+ const savedPrompt=JSON.stringify(settings.promptPresets);
+ await f.locator('#promptPresetName').fill('');await content.fill('新草稿');await f.locator('[data-save-prompts]').click();
+ check('failed-save-keeps-draft',await content.inputValue()==='新草稿');
+ settings=await p.evaluate(async()=> (await atlasPreviewConnection.api.request('GET','/settings')).body.data);
+ check('failed-save-keeps-settings',JSON.stringify(settings.promptPresets)===savedPrompt);
  // Batch settings use the real settings API and retain a rejected draft.
  await f.locator('[data-settings-tab="assignments"]').click();
  if(!await f.locator('[data-batch-legacy]').evaluate(el=>el.open))await f.locator('[data-batch-legacy] summary').click();
@@ -287,6 +306,8 @@ try{
      shapes:AtlasPreview.map.state.geo.overviewShapes?.length,features:AtlasPreview.map.state.geo.overviewFeatures?.length,routes:AtlasPreview.map.state.geo.overviewRoutes?.length,
      featureTypes:(AtlasPreview.map.state.geo.overviewFeatures??[]).map(x=>x.type),surface:AtlasPreview.map.state.geo.surface??null}));
    check(`saved-${kind}`,expectTier[kind](actual),actual);
+   await ff.evaluate(()=>AtlasPreview.map.resize());
+   await ff.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
    check(`saved-${kind}-painted`,(await ff.evaluate(()=>{const c=document.getElementById('map'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<a.length;i+=64)s.add(`${a[i]},${a[i+1]},${a[i+2]}`);return s.size;}))>18);
    await proof.screenshot({path:`${dir}/native-${kind}.png`});
    const facts=()=>ff.evaluate(()=>({geo:JSON.stringify(AtlasPreview.map.state.geo),marks:AtlasPreview.map.state.marks.map(m=>[m.id,m.x,m.y]),x:AtlasPreview.map.state.cam.x,y:AtlasPreview.map.state.cam.y,zoom:Number((AtlasPreview.map.state.cam.s/AtlasPreview.map.fitScale()).toFixed(6))}));

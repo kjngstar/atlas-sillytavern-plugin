@@ -26,6 +26,7 @@ import { compileInformationPropose, compileAttentionPropose, compileChannelUpser
 import { compileMapEstimate, compileRoutePropose } from './atlas-ops-geography.ts';
 import { compileMapLayoutRequest } from './atlas-spatial-request.ts';
 import { compileSpaceStatePatch } from './atlas-ops-space-state.ts';
+import {compileCue} from './atlas-story-cues.ts';
 import type { TurnAnchor } from './atlas-ops-contract.ts';
 
 export type CompileOperationsInput = {
@@ -85,6 +86,7 @@ export function stableHash(text: string, length = 24): string {
 
 const COMPILERS: Record<string, (op: ParsedOperation, ctx: CompileContext) => CompileResult> = {
   'location.upsert': compileLocationUpsert,
+  'map.cue':compileCue,
   'character.upsert': compileCharacterUpsert,
   'item.upsert': compileItemUpsert,
   'item.transfer': compileItemTransfer,
@@ -290,7 +292,7 @@ export function compileOperations(input: CompileOperationsInput): CompiledOperat
   return { results, merged, issues, scope, aliasById: declared.aliasById, normalized };
 }
 
-/** 供测试断言：14 种操作都有对应编译器。 */
+/** 供测试断言：所有操作都有对应编译器。 */
 export function compilerTable(): string[] {
   return Object.keys(COMPILERS).sort();
 }

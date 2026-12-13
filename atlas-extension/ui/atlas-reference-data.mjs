@@ -431,7 +431,7 @@ export function projectReferenceData({state={},mapView,sceneView,catalogView,tas
     const navKind=navigationKind(m,g.kind);
     const categoryLabel=navigationCategoryLabel(m);
     nodes.set(m.mapId,{id:m.mapId,mapId:m.mapId,name:m.name||m.mapId,tag:categoryLabel??MAP_CATEGORY_NAMES[navKind]??'地图',categoryLabel,description:saved?'已保存的空间布局':'当前 SQL 地图概览；尚无已保存空间布局',
-      children:[],...g,renderKind:g.kind,kind:navKind,host:true,containerLocationId:m.containerLocationId??null,containerLocationKind:m.containerLocationKind??null,
+      children:[],...g,...(m.storyCues?.length?{storyCues:m.storyCues}:{}),renderKind:g.kind,kind:navKind,host:true,containerLocationId:m.containerLocationId??null,containerLocationKind:m.containerLocationKind??null,
       parentMapId:m.parentMapId??null,connectionQuality:m.connectionQuality??null,
       topologyIssueCodes:Array.isArray(m.topologyIssueCodes)?[...m.topologyIssueCodes]:[],
       hasLayout:!!saved,sceneStatus:saved?'ready':'missing'});
@@ -496,7 +496,7 @@ export function projectReferenceData({state={},mapView,sceneView,catalogView,tas
     children:unclassified,geo:{},marks:[],host:true,unclassified:true});
   const catalog=items(catalogView),detailIndex=new Map(details.map(x=>{const row=x.character??x.item??x.location;return [row?.id,x];}));
   const pointIndex=new Map(maps.flatMap(m=>(m.points??[]).map(p=>[p.entityId,p])));
-  out.LOCATIONS=catalog.filter(c=>c.entityKind==='location').map(c=>({id:c.entityId,name:c.name,description:c.summary??'',kind:'location',entityKind:c.locationKind,mobility:c.mobility,anchorLocationId:c.anchorLocationId,tag:c.mobility==='mobile'?'移动载具':'地点',code:c.mobility==='mobile'?'载具':'地点',mapId:c.mapId,children:[],known:true,
+  out.LOCATIONS=catalog.filter(c=>c.entityKind==='location').map(c=>({id:c.entityId,name:c.name,description:c.summary??'',kind:'location',entityKind:c.locationKind,arrival:c.arrival??0,mobility:c.mobility,anchorLocationId:c.anchorLocationId,tag:c.mobility==='mobile'?'移动载具':'地点',code:c.mobility==='mobile'?'载具':'地点',mapId:c.mapId,children:[],known:true,
     childMapIds:maps.filter(m=>m.containerLocationId===c.entityId).map(m=>m.mapId)}));
   const locationMap=new Map(out.LOCATIONS.map(l=>[l.id,l]));
   for(const location of out.LOCATIONS){const row=catalog.find(c=>c.entityId===location.id);location.parentLocationId=row?.parentLocationId??null;location.aliases=row?.aliases??[];}

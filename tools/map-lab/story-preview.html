@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · 剧情俯瞰实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#182e42;font:15px/1.65 system-ui,'Microsoft Yahei',sans-serif}
+main{max-width:1440px;padding:26px 3vw;margin:auto}header,nav,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0}h1 span,small{color:#557383;font-weight:500}h2{font-size:24px;line-height:1.25;margin:9px 0 17px}
+button{border:1px solid #d5dfe4;background:white;color:#244459;border-radius:9px;padding:9px 15px;font:inherit;cursor:pointer}
+button:hover{border-color:#107b7e}button[aria-pressed=true],.solid{background:#145d65;color:#fff;border-color:#145d65}
+.grid{margin:22px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.card,details{border:1px solid #d7e1e5;border-radius:16px;overflow:hidden;background:#fff}aside,details{padding:21px}
+#map{overflow:auto;background:#e9eff2}#map svg{min-width:640px}#caption{margin-right:auto;color:#3d6478}
+.foot{padding:13px 16px;background:white;font-size:14px}#turns button{flex:1;padding:7px 11px}
+#text{min-height:110px}#cast{padding:13px 0;border-top:1px solid #dee8ec;margin-top:16px}
+#cast div{margin:6px 0}#pick{padding:12px 14px;border-radius:10px;background:#eaf6f4;color:#175559}
+#note{font-size:13px;color:#526c7b}#closeBridge{color:#ac4c37}summary{cursor:pointer;font-weight:650}
+textarea{width:100%;min-height:300px;border:1px solid #b5cbd5;padding:12px;border-radius:8px}#err{color:#ae382a}
+@media(max-width:960px){.grid{grid-template-columns:1fr}main{padding:14px}h1{width:100%}#text{min-height:auto}button{font-size:14px;padding:8px 10px}#map svg{min-width:560px}}
+.forms{margin-top:18px;background:#fff;padding:12px 16px;border:1px solid #d7e1e5;border-radius:14px;gap:16px}.forms button{padding:6px 12px;font-size:14px}#basis{font-size:14px;color:#446578}#forms{gap:5px}.grid{margin-top:14px}
+</style>
+<main><header><h1>ATLAS　<span>剧情俯瞰实验室</span></h1><nav id="series"></nav></header>
+<div class="row forms"><strong>街区形态</strong><nav id="forms"></nav><span id="basis"></span></div>
+<section class="grid"><div class="card"><div id="map"></div><div class="row foot"><span id="caption"></span><button id="closeBridge" hidden>封闭大桥</button><button id="change">改变地形条件</button><button id="reset">还原</button></div></div>
+<aside class="card"><small id="meta"></small><h2 id="name"></h2><div class="row" id="turns"></div><p id="text"></p><div id="cast"></div><div id="pick">点击地点查看它的空间依据</div><p id="note"></p></aside></section>
+<details><summary>编辑本轮空间事实并重新生成</summary><p>修改地点名称、角色位置、关系或地形。修改后仅影响当前试验。模型提取环节使用预先标注的剧情数据，程序现场生成道路、街区、建筑和路径。此页不连接模型。</p><textarea spellcheck="false" id="input"></textarea><div class="row"><button class="solid" id="run">按新事实生成</button><span id="err"></span></div></details>
+<p><small>离线回放 · 五段模拟剧情，二十个时间点。图上道路与建筑轮廓为推定，图中无真实距离。更换回合可对照人物位置，移动端可横向拖动地图。</small></p></main><!--bundle--></html>

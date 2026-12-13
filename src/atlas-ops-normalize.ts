@@ -22,6 +22,8 @@ import { ATLAS_RUNTIME_LIMITS, WHY_MAX_CHARS } from './atlas-runtime-limits.ts';
 import { ATLAS_ERROR_CODES, toIssue } from './atlas-ops-errors.ts';
 import { ATLAS_LOCATION_KINDS } from './atlas-location-kinds.ts';
 
+import {cueFields,validCue} from './atlas-story-cues.ts';
+
 export type NormalizeResult = {
   op: ModelOperation | null;
   issues: Issue[];
@@ -615,6 +617,7 @@ export function normalizeSpaceStateUpdates(
  * §8.4 “可选参数”列的冻结副本（含各操作的最少参数）。
  * 未列出的运行态字段不可写：出现时 FIELD_IGNORED，绝不静默写库。
  */export const OP_KNOWN_FIELDS: Record<string, readonly string[]> = {
+  'map.cue':cueFields,
   'location.upsert': [
     'name',
     'aliases',
@@ -1115,6 +1118,11 @@ export function normalizeOperation(
     return { op: null, issues, ignoredFields, systemFields };
   }
 
+  if(opName==='map.cue'&&(!validCue(raw.data)||phase!=='observe'||typeof raw.source!=='string'||
+    !/^\S+$/.test(raw.source)||Object.keys(raw).some(k=>!['op','data','source','why'].includes(k)))){
+    issues.push(issue('MAP_CUE_INVALID','$.data','map.cue 需要当前来源、容器与合法关系，禁止坐标和额外字段',{severity:'error',retryable:false}));
+    return {op:null,issues,ignoredFields,systemFields};
+  }
   const op: ModelOperation = { op: opName };
 
   if (typeof raw.ref === 'string') {
@@ -1307,6 +1315,8 @@ export function validateMinimum(
   };
 
   switch (opName) {
+    case 'map.cue':
+      return validCue(data)&&typeof op.source==='string'&&phase==='observe'?{ok:true}:fail('$.data','空间关系或来源无效');
     case 'location.upsert':
       return createOrModify('school');
 

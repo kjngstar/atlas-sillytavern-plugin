@@ -1,0 +1,80 @@
+{
+  "catalog": {
+    "L1": "松林市",
+    "C1": "你"
+  },
+  "source": {
+    "story:52": "你走到了松林车站。车站东边是雨巷咖啡馆，你决定稍后过去。"
+  },
+  "observe": [
+    {
+      "op": "location.upsert",
+      "ref": "new:cafe",
+      "data": {
+        "name": "雨巷咖啡馆",
+        "kind": "building",
+        "parent_ref": "L1"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "location.upsert",
+      "ref": "new:station",
+      "data": {
+        "name": "松林车站",
+        "kind": "building",
+        "parent_ref": "L1"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "map.cue",
+      "data": {
+        "kind": "role",
+        "scope_ref": "L1",
+        "place_ref": "new:cafe",
+        "value": "cafe"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "map.cue",
+      "data": {
+        "kind": "role",
+        "scope_ref": "L1",
+        "place_ref": "new:station",
+        "value": "station"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "map.cue",
+      "data": {
+        "kind": "relative",
+        "scope_ref": "L1",
+        "place_ref": "new:cafe",
+        "value": "east",
+        "other_ref": "new:station"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "character.upsert",
+      "ref": "C1",
+      "data": {
+        "location_ref": "new:station"
+      },
+      "source": "story:52"
+    },
+    {
+      "op": "map.cue",
+      "data": {
+        "kind": "intent",
+        "scope_ref": "L1",
+        "actor_ref": "C1",
+        "to_ref": "new:cafe"
+      },
+      "source": "story:52"
+    }
+  ]
+}

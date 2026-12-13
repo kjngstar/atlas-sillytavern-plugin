@@ -1023,6 +1023,16 @@ function create(canvas, mini, hooks){
       pen.strokeStyle=waterFill;
       pen.stroke();
     }
+    if(!miniature){
+      pen.fillStyle=paperWash(building.fill||building.stroke||ink,.115);
+      pen.strokeStyle=hexA(building.stroke||ink,.19);
+      pen.lineWidth=.8/zoom;
+      for(const plot of plan.backgroundParcels??[]){
+        trace(plot.pts,true);
+        pen.fill();
+        pen.stroke();
+      }
+    }
     for(const d of plan.districts){
       trace(d.pts,true);
       pen.lineWidth=1/zoom;

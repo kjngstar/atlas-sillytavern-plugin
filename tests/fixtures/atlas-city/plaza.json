@@ -1,0 +1,265 @@
+[
+  {
+    "id": "P1",
+    "series": "P",
+    "catalog": {
+      "L1": "桐灯城",
+      "L2": "钟塔广场",
+      "L3": "西站",
+      "L4": "旧邮局",
+      "L5": "南市剧场",
+      "L6": "雨声书店",
+      "L7": "松林公园",
+      "L8": "美术馆",
+      "L9": "医院",
+      "C1": "你",
+      "C2": "林可"
+    },
+    "source": {
+      "story:1": "桐灯城的主街从钟塔广场向四周辐射。西站在广场以西，旧邮局在西站东面，南市剧场在广场以南。街上还能看见雨声书店、松林公园、美术馆和医院。你在西站下车，林可在广场等你。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "form",
+          "value": "radial",
+          "place_ref": "L2"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "relative",
+          "place_ref": "L3",
+          "other_ref": "L2",
+          "value": "west"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "relative",
+          "place_ref": "L4",
+          "other_ref": "L3",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "relative",
+          "place_ref": "L5",
+          "other_ref": "L2",
+          "value": "south"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L3",
+          "value": "station"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L5",
+          "value": "stage"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L7",
+          "value": "park"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L8",
+          "value": "museum"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:1",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L9",
+          "value": "hospital"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "source": "story:1",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L3"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "source": "story:1",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "P2",
+    "series": "P",
+    "catalog": {
+      "L1": "桐灯城",
+      "L2": "钟塔广场",
+      "L3": "西站",
+      "L4": "旧邮局",
+      "L5": "南市剧场",
+      "L6": "雨声书店",
+      "L7": "松林公园",
+      "L8": "美术馆",
+      "L9": "医院",
+      "C1": "你",
+      "C2": "林可"
+    },
+    "source": {
+      "story:2": "开场铃还有二十分钟就要响了。你从西站给林可发消息，说打算先去南市剧场取票。她还在钟塔广场。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "source": "story:2",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "intent",
+          "actor_ref": "C1",
+          "to_ref": "L5"
+        }
+      }
+    ]
+  },
+  {
+    "id": "P3",
+    "series": "P",
+    "catalog": {
+      "L1": "桐灯城",
+      "L2": "钟塔广场",
+      "L3": "西站",
+      "L4": "旧邮局",
+      "L5": "南市剧场",
+      "L6": "雨声书店",
+      "L7": "松林公园",
+      "L8": "美术馆",
+      "L9": "医院",
+      "C1": "你",
+      "C2": "林可"
+    },
+    "source": {
+      "story:3": "你到了南市剧场，林可沿街走进了雨声书店。"
+    },
+    "observe": [
+      {
+        "op": "character.upsert",
+        "source": "story:3",
+        "ref": "C1",
+        "data": {
+          "location_ref": "L5"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "source": "story:3",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L6"
+        }
+      }
+    ]
+  },
+  {
+    "id": "P4",
+    "series": "P",
+    "catalog": {
+      "L1": "桐灯城",
+      "L2": "钟塔广场",
+      "L3": "西站",
+      "L4": "旧邮局",
+      "L5": "南市剧场",
+      "L6": "雨声书店",
+      "L7": "松林公园",
+      "L8": "美术馆",
+      "L9": "医院",
+      "C1": "你",
+      "C2": "林可",
+      "L10": "夜航咖啡"
+    },
+    "source": {
+      "story:4": "雨声书店东边新开了一家夜航咖啡。林可刚走进店里，你还在剧场门口，准备过去找她。"
+    },
+    "observe": [
+      {
+        "op": "map.cue",
+        "source": "story:4",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "relative",
+          "place_ref": "L10",
+          "other_ref": "L6",
+          "value": "east"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:4",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "role",
+          "place_ref": "L10",
+          "value": "cafe"
+        }
+      },
+      {
+        "op": "character.upsert",
+        "source": "story:4",
+        "ref": "C2",
+        "data": {
+          "location_ref": "L10"
+        }
+      },
+      {
+        "op": "map.cue",
+        "source": "story:4",
+        "data": {
+          "scope_ref": "L1",
+          "kind": "intent",
+          "actor_ref": "C1",
+          "to_ref": "L10"
+        }
+      }
+    ]
+  }
+]

@@ -145,12 +145,13 @@ try {
     const { core } = window.releaseStartup, host = window.releaseStartupHost;
     const ext = await import('/index.js');
     const previousDiagnostics = new Set(ext.getAtlasSafeDiagnosticsSnapshot().map(entry => entry.id));
+    let hasCuePrompt=false;
     let calls = 0, layoutCalls = 0, retryCalls = 0, layoutTargets=[],layoutKinds=[];
-    // Real packaged path: observation + construction + shared evidence + one
-    // mixed hierarchy layout request. Valid synthetic replies need no repair.
+    // Combined pipeline: observation, then one mixed construction/layout call.
     window.TavernHelper.generateRaw = async input => {
       calls++;
       const text = (input?.ordered_prompts ?? []).map(part => String(part?.content ?? '')).join('\n');
+      if(calls===1)hasCuePrompt=text.includes('kind=form')&&text.includes('hillside')&&text.includes('map.cue')&&text.includes('scope_ref');
       if (text.includes('你是 Atlas 空间证据摘录器')) return '{"facts":[]}';
       if (text.includes('本图：')) {
         layoutCalls++;
@@ -167,6 +168,8 @@ try {
         {op:'location.upsert',ref:'new:auto_city',data:{name:'发布验收城市',kind:'city'}},
         {op:'location.upsert',ref:'new:auto_archive_building',data:{name:'发布验收档案馆',kind:'building',parent_ref:'new:auto_city'}},
         {op:'location.upsert',ref:'new:auto_archive',data:{name:'自动聊天档案室',kind:'room',parent_ref:'new:auto_archive_building'}},
+        {op:'map.cue',source:'story:1',data:{kind:'setting',scope_ref:'new:auto_city',value:'enclosed'}},
+        {op:'map.cue',source:'story:1',data:{kind:'form',scope_ref:'new:auto_city',value:'radial',place_ref:'new:auto_archive_building'}},
         {op:'character.upsert',ref:'new:auto_pov',data:{name:'发布用户主角',identity:'档案馆访客',role:'protagonist',location_ref:'new:auto_archive'}},
       ].map(JSON.stringify).join('\n'):'{"op":"noop"}';
     };
@@ -177,12 +180,18 @@ try {
     await core.handleEvent('MESSAGE_SENT', 0);
     const prepared = Boolean(core.getState().pendingTurn);
     const prepareSaves = window.releaseStartupSaves() - before;
-    host.chat.push({ is_user: false, mes: '你走进档案室。', send_date: 'release-assistant-1' });
+    host.chat.push({ is_user: false, mes: '城市四周有城墙，街道以档案馆为中心向四周辐射。你走进档案室。', send_date: 'release-assistant-1' });
     await core.handleEvent('GENERATION_ENDED', 1);
     for (let n = 0; n < 150 && core.getState().pendingTurn; n++) await new Promise(resolve => setTimeout(resolve, 20));
     const committed = core.getState();
     if (committed.pendingTurn) throw Error('Published automatic completion timed out');
     const commitSaves = window.releaseStartupSaves() - before;
+    const readCues=async()=>{
+      const view=await window.releaseStartup.api.request('POST','/sql/chat/ui-read',{kind:'map',viewMode:'author'});
+      if(!Array.isArray(view.body.data?.items))throw Error(JSON.stringify(view.body));
+      return view.body.data.items.flatMap(m=>m.storyCues??[]).map(c=>c.value);
+    };
+    const savedCues=await readCues();
     // Use the actual published event adapter after the host removes the floor.
     host.chat.splice(1, 1);
     await core.handleEvent('MESSAGE_DELETED', 1);
@@ -192,7 +201,7 @@ try {
     const modelStarts = diagnosticRows.filter(entry => entry.code === 'MODEL_REQUEST_STARTED');
     const commitLog = diagnosticRows.find(entry => ['API_CALL_COMPLETE','API_CALL_PARTIAL'].includes(entry.code) && entry.details?.route === '/sql/chat/commit');
     const uiLog = diagnosticRows.find(entry => ['COMMIT_SUCCEEDED','COMMIT_PARTIAL'].includes(entry.code));
-    return { prepared, prepareSaves, commitSaves, calls, layoutCalls, retryCalls,layoutTargets,requestPlan:committed.receipts[0]?.detail?.receipt?.requestPlan??null,layoutKinds,issues:committed.receipts[0]?.detail?.issues,workBatching:(await window.releaseStartup.api.request('GET','/settings')).body.data?.workBatching,
+    return { hasCuePrompt,savedCues,restoredCues:await readCues(),prepared, prepareSaves, commitSaves, calls, layoutCalls, retryCalls,layoutTargets,requestPlan:committed.receipts[0]?.detail?.receipt?.requestPlan??null,layoutKinds,issues:committed.receipts[0]?.detail?.issues,workBatching:(await window.releaseStartup.api.request('GET','/settings')).body.data?.workBatching,
       diagnosticEvidence:{modelStarts,commitLog,uiLog},
       commitStatus: committed.receipts[0]?.status, nativeStatus: committed.receipts[0]?.detail?.receipt?.status, floor: committed.binding?.lastCommittedMessageId,
       rollbackFloor: rolledBack.binding?.lastCommittedMessageId,
@@ -203,12 +212,15 @@ try {
   assert.equal(automaticChat.prepareSaves, 0);
   // 多批模型请求（决策/建设/布局）仍然只允许**一次保存** —— 这是本段真正要守的不变量。
   assert.equal(automaticChat.commitSaves, 1, `多批请求必须只产生一次保存：${JSON.stringify(automaticChat)}`);
-  assert.equal(automaticChat.calls, 4, JSON.stringify(automaticChat));
+  assert.equal(automaticChat.hasCuePrompt,true,'观察请求必须带空间协议');
+  assert.deepEqual(automaticChat.savedCues,['enclosed','radial'],'同楼新城市应保存空间线索');
+  assert.deepEqual(automaticChat.restoredCues,[],'撤回后空间线索消失');
+  assert.equal(automaticChat.calls, 2, JSON.stringify(automaticChat));
   assert.equal(automaticChat.layoutCalls, 1, '地图必须合并规划');
   assert.ok(automaticChat.layoutTargets[0]>=3, JSON.stringify(automaticChat));
   assert.deepEqual(new Set(automaticChat.layoutKinds),new Set(['overview','city','floor']));
   assert.equal(automaticChat.retryCalls, 0, JSON.stringify(automaticChat));
-  assert.deepEqual(automaticChat.requestPlan?.usage,{normal:{observe:1,construction:1,evidence:1,maps:1},extra:0,transports:4});
+  assert.deepEqual(automaticChat.requestPlan?.usage,{normal:{observe:1,construction:1},extra:0,transports:2});
   assert.equal(automaticChat.commitStatus, 'committed');
   assert.equal(automaticChat.floor, '1'); assert.notEqual(automaticChat.rollbackFloor, '1');
   assert.equal(automaticChat.rollbackSaves, 1); assert.equal(automaticChat.tableWritten, false);

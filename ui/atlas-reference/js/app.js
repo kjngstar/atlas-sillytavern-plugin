@@ -95,6 +95,10 @@ function navigate(n,silent=false,{preserveWorkspace=false,logicalPage=null,reset
  if(map.state.node&&!resetScope)state.cameras.set(state.nodeId,{...map.state.tgt,fit:map.fitScale()});
  state.nodeId=n.id;state.selected=null;state.overlayDismissed=false;state.inspectorTab='cast';state.page=logicalPage||'map';
  for(const v of path(n.id)||[])state.open.add(v.id);
+ window.AtlasStoryPanel?.load(n,D,id=>{
+   const child=(D.LOCATIONS||[]).find(l=>l.id===id)?.childMapIds?.find(k=>byId(k)&&known(byId(k)));
+   if(child)navigate(child);else inspectPlace(id);
+ });
  map.setPath(n,path(n.id)||[n]);map.setFilter(new Set());
  const cam=state.cameras.get(n.id);if(cam){map.state.cam={x:cam.x,y:cam.y,s:cam.s*map.fitScale()/(cam.fit||map.fitScale())};map.state.tgt={...map.state.cam};}
  map.setMode(state.mapMode);syncMapVisibility();
@@ -104,7 +108,7 @@ function navigate(n,silent=false,{preserveWorkspace=false,logicalPage=null,reset
  return true;
 }
 function navigateFromMarker(mark){
- if(mark?.node)navigate(mark.node.id,false,{entryId:mark.node.entryId});
+ if(mark?.node&&navigate(mark.node.id,false,{entryId:mark.node.entryId})&&byId(mark.node.id)?.storyCues?.length)window.AtlasStoryPanel?.open();
 }
 function select(kind,id,show=false){state.overlayDismissed=false;state.selected={kind,id};refreshFlows();state.inspectorTab='details';renderInspector();if(show)openRight();const capturedScope=D.meta.scopeKey,capturedRevision=D.meta.revision;void window.AtlasHost.inspect(kind,id).then(value=>{if(!value||D.meta.scopeKey!==capturedScope||D.meta.revision!==capturedRevision||state.selected?.kind!==kind||state.selected?.id!==id)return;const row=kind==='character'?D.CAST.find(x=>x.id===id):kind==='item'?D.ITEMS.find(x=>x.id===id):kind==='message'?D.MESSAGES.find(x=>x.id===id):(kind==='task'||kind==='action'||kind==='journey')?D.TASKS.find(x=>x.id===id):(D.LOCATIONS||[]).find(x=>x.id===id);if(row)Object.assign(row,value);renderInspector();}).catch(error=>toast(error.message,'warn'));}
 function inspectPlace(id,focus=false){
@@ -603,7 +607,11 @@ function bind(){
   if(b.hasAttribute('data-build-control')){await runHost('buildControl',b.dataset.buildControl==='stop'?'本次建设已停止':'已开始重试失败项',b.dataset.buildControl);return;}
   if(b.dataset.openBackend){state.settingsTab=b.dataset.openBackend;setPage('prefs');return;}
   if(b.dataset.page){setPage(b.dataset.page);return;}if(b.dataset.view){setPage(b.dataset.view);return;}
-  if(b.dataset.go){navigate(b.dataset.go);return;}
+  if(b.dataset.go){
+   if(b.classList.contains('map-location-hit'))navigateFromMarker({node:{id:b.dataset.go}});
+   else navigate(b.dataset.go);
+   return;
+  }
   if(b.dataset.inspectPlace){inspectPlace(b.dataset.inspectPlace);return;}
   if(b.dataset.expand){const id=b.dataset.expand;state.open.has(id)?state.open.delete(id):state.open.add(id);renderTree();return;}
   if(b.dataset.selectKind){if(b.dataset.selectKind==='timeline'){setPage('time');return;}showEntity(b.dataset.selectKind,b.dataset.select);return;}

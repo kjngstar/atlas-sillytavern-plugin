@@ -37,6 +37,39 @@
         " #atlasDemo .tb-right{gap:7px;}#atlasDemo .win-ctl{display:none;}"
       ],
       "currentSha256": "1d13dd35f72e159b93482bc9f8457e8bdf3b9e89f95a935bc8febcc36743309f"
+    },
+    {
+      "file": "css/atlas.css",
+      "commit": "3cfc174",
+      "commitSubject": "fix: remove arbitrary content limits and simplify map navigation",
+      "reason": "父子地图导航移除了层级阶梯，同时移除其专用样式。",
+      "linesAdded": [],
+      "linesRemoved": [
+        "/* ── 层级阶梯 ── */\n#atlasDemo .depth-ladder{\n  flex:0 0 auto;display:flex;gap:3px;padding:11px 12px 12px;border-bottom:1px solid var(--line);\n  background:rgba(6,11,19,.35);\n}\n#atlasDemo .dl-cell{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}\n#atlasDemo .dl-bar{width:100%;height:16px;border-radius:4px;position:relative;overflow:hidden;\n  background:linear-gradient(180deg,rgba(120,180,255,.10),rgba(120,180,255,.03));\n  border:1px solid rgba(120,180,255,.12);transition:.22s;}\n#atlasDemo .dl-cell:hover .dl-bar{background:rgba(67,224,255,.16);border-color:var(--line-3);}\n#atlasDemo .dl-cell.done .dl-bar{background:linear-gradient(180deg,rgba(67,224,255,.32),rgba(67,224,255,.1));\n  border-color:rgba(67,224,255,.4);}\n#atlasDemo .dl-cell.cur .dl-bar{\n  background:linear-gradient(180deg,#6eeaff,#1ea8cc);border-color:#9df3ff;\n  box-shadow:0 0 14px 1px rgba(67,224,255,.75);}\n#atlasDemo .dl-cell.cur .dl-bar::after{content:\"\";position:absolute;inset:0;\n  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);\n  animation:shimmer 2.2s ease-in-out infinite;}\n@keyframes shimmer{0%{transform:translateX(-100%)}60%,100%{transform:translateX(110%)}}\n#atlasDemo .dl-lb{font-family:var(--mono);font-size:7.5px;color:var(--txt-4);letter-spacing:.02em;white-space:nowrap;}\n#atlasDemo .dl-cell.cur .dl-lb{color:var(--cyan);}"
+      ],
+      "currentSha256": "1a4a3dd5ce4b44030478d8a4ab1052a62a0634275616bcc716279c88d3ee77cc"
+    },
+    {
+      "file": "css/preview.css",
+      "commit": "3cfc174",
+      "commitSubject": "fix: remove arbitrary content limits and simplify map navigation",
+      "reason": "层级阶梯已移除，预览不再覆盖阶梯的间距或按键。",
+      "linesAdded": [],
+      "linesRemoved": [
+        "#atlasDemo .depth-ladder{gap:5px;padding:15px 11px;}\n#atlasDemo .dl-cell{min-width:0;flex:1;}\n#atlasDemo .dl-cell:disabled{cursor:default;}"
+      ],
+      "currentSha256": "04bb4ec96ad6452887e66241dc78bcfeb94ddd99303de923074f987b4069f2a1"
+    },
+    {
+      "file": "css/atlas.css",
+      "commit": "ea58253",
+      "commitSubject": "fix: restore global Atlas runtime switch",
+      "reason": "恢复全局运行开关，加入键盘焦点和窄屏样式。",
+      "linesAdded": [
+        "#atlasDemo .atlas-runtime-toggle{\n  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;\n  color:var(--txt);font-size:12px;cursor:pointer;\n}\n#atlasDemo .atlas-runtime-toggle input{\n  appearance:auto;inline-size:15px;block-size:15px;margin:0;\n  accent-color:var(--cyan);cursor:pointer;\n}\n#atlasDemo .atlas-runtime-toggle input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;}\n@container atlas-preview (max-width:440px){\n  #atlasDemo .atlas-runtime-toggle{font-size:10px;gap:4px;}\n  #atlasDemo .atlas-runtime-toggle input{inline-size:13px;block-size:13px;}\n}\n"
+      ],
+      "linesRemoved": [],
+      "currentSha256": "e24cc88de401a1fae0b4388da122199aa10c473fbb1c0e682bcb6e63cd9dd357"
     }
   ]
 }

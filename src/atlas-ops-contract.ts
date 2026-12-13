@@ -255,6 +255,7 @@ export function groupChangesBusiness(group: { purpose?: GroupPurpose; mutations:
  */
 export const ATLAS_SEMANTIC_OPS = [
   'location.upsert',
+  'map.cue',
   'character.upsert',
   'item.upsert',
   'item.transfer',
@@ -284,6 +285,7 @@ export function isSemanticOp(op: string): op is AtlasSemanticOp {
 export const PHASE_ALLOWED_OPS: Record<Phase, readonly string[]> = {
   observe: [
     'location.upsert',
+    'map.cue',
     'character.upsert',
     'item.upsert',
     'item.transfer',
@@ -616,7 +618,7 @@ export function allowedOpsForPhase(phase: Phase, repairAllow?: readonly string[]
   return PHASE_ALLOWED_OPS[phase] ?? [];
 }
 
-/** 便于测试与提示词模板断言：15 种业务操作 + noop。 */
+/** 便于测试与提示词模板断言：业务操作 + noop。 */
 export function operationVocabulary(): string[] {
   return [...ATLAS_SEMANTIC_OPS, ATLAS_NOOP];
 }
